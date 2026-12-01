@@ -1,0 +1,13 @@
+# 依赖与本地环境
+node_modules/
+*.log
+
+# IDE / 编辑器
+.trae/
+.vscode/
+.idea/
+
+# 构建与截图产物（体积大，不入库）
+.trae-html-share-packages/
+.screenshots/
+promo/

@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>深渊之口 · 流体齿 v4</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;background:#04050a;overflow:hidden;
+    font-family:-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    color:#e8e2f5;user-select:none;-webkit-user-select:none;
+  }
+  #stage{
+    position:fixed;inset:0;display:grid;place-items:center;
+    background:radial-gradient(circle at 50% 48%, #0b0714 0%, #05060c 52%, #030409 100%);
+  }
+  canvas{display:block;cursor:pointer}
+
+  .float{
+    position:absolute;pointer-events:none;margin-left:-22px;margin-top:-16px;
+    font-size:22px;font-weight:600;color:#e2d1ff;
+    text-shadow:0 0 16px rgba(165,115,245,.95);
+    animation:rise .92s cubic-bezier(.2,.7,.2,1) forwards;
+  }
+  @keyframes rise{
+    0%{opacity:0;transform:translateY(4px) scale(.7)}
+    18%{opacity:1;transform:translateY(-14px) scale(1.16)}
+    100%{opacity:0;transform:translateY(-84px) scale(.94)}
+  }
+  .spark{
+    position:absolute;pointer-events:none;margin-left:-2px;margin-top:-2px;border-radius:50%;
+    background:#cdb4ff;box-shadow:0 0 10px 2px rgba(175,135,245,.7);
+    animation:suck .46s cubic-bezier(.45,0,.95,.4) forwards;
+  }
+  @keyframes suck{
+    0%{opacity:0;transform:translate(var(--sx),var(--sy)) scale(1)}
+    14%{opacity:1}
+    100%{opacity:0;transform:translate(0,0) scale(.1)}
+  }
+  .shake{animation:shk .13s linear}
+  @keyframes shk{
+    0%,100%{transform:translate(0,0)}
+    25%{transform:translate(-2px,1px)}
+    50%{transform:translate(2px,-2px)}
+    75%{transform:translate(-1px,2px)}
+  }
+
+  .hud{position:fixed;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:26px 32px}
+  .top{display:flex;justify-content:space-between;align-items:flex-start}
+  .res{font-size:12px;letter-spacing:4px;color:#8b7fa8}
+  .res b{display:block;margin-top:6px;font-size:38px;letter-spacing:1px;color:#efe8ff;font-weight:600;text-shadow:0 0 24px rgba(139,92,246,.3)}
+  .clock{font-size:12px;color:#7d7295;letter-spacing:2px;text-align:right}
+  .clock b{display:block;margin-top:6px;color:#b9a9d8;font-weight:500;font-size:15px;letter-spacing:1px}
+  .hint{text-align:center;font-size:12px;letter-spacing:8px;color:#5a5172;animation:br 3.2s ease-in-out infinite}
+  @keyframes br{0%,100%{opacity:.35}50%{opacity:.85}}
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="cv"></canvas></div>
+
+<div class="hud">
+  <div class="top">
+    <div class="res">未 知<b id="num">0</b></div>
+    <div class="clock">第 <span id="day">1</span> 天<b id="shichen">子时</b></div>
+  </div>
+  <div class="hint">点 击</div>
+</div>
+
+<script>
+(function(){
+  var TAU=Math.PI*2;
+  var cv=document.getElementById('cv');
+  var ctx=cv.getContext('2d');
+  var stage=document.getElementById('stage');
+  var num=document.getElementById('num');
+
+  var W=0,H=0,DPR=1;
+  function resize(){
+    var size=Math.min(window.innerWidth,window.innerHeight)*0.74;
+    size=Math.max(340,Math.min(680,size));
+    DPR=Math.min(2,window.devicePixelRatio||1);
+    W=H=size;
+    cv.width=size*DPR;cv.height=size*DPR;
+    cv.style.width=size+'px';cv.style.height=size+'px';
+    ctx.setTransform(DPR,0,0,DPR,0,0);
+  }
+  window.addEventListener('resize',resize);
+  resize();
+
+  var t=0, biteT=0;
+
+  function rnd(i){var x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x);}
+  /* 有机边缘：三个频率叠加 */
+  function wob(a,phase,amp){
+    return (Math.sin(a*3+phase)*0.5
+          + Math.sin(a*7-phase*1.6)*0.32
+          + Math.sin(a*11+phase*0.8)*0.18)*amp;
+  }
+  /* 当前半径系数 */
+  function edgeR(a,phase,amp){
+    return 1+wob(a,phase,amp);
+  }
+
+  function draw(){
+    t+=0.0058;
+    biteT*=0.90;
+    if(biteT<0.002)biteT=0;
+
+    var cx=W/2, cy=H/2;
+    var base=W*0.262*(1-biteT*0.065);
+    var phase=t;
+    var amp=0.035+biteT*0.05;
+
+    ctx.clearRect(0,0,W,H);
+
+    /* 1. 外围雾光 */
+    var haze=ctx.createRadialGradient(cx,cy,base*0.4,cx,cy,base*2.1);
+    haze.addColorStop(0,'rgba(108,58,178,.30)');
+    haze.addColorStop(.45,'rgba(58,28,105,.12)');
+    haze.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=haze;
+    ctx.beginPath();ctx.arc(cx,cy,base*2.1,0,TAU);ctx.fill();
+
+    /* 2. 口体（流体黑） */
+    ctx.beginPath();
+    for(var a=0;a<=TAU+0.001;a+=0.012){
+      var r=base*edgeR(a,phase,amp);
+      var x=cx+Math.cos(a)*r, y=cy+Math.sin(a)*r;
+      if(a===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+    }
+    ctx.closePath();
+    var body=ctx.createRadialGradient(cx,cy-base*0.05,base*0.15,cx,cy,base);
+    body.addColorStop(0,'#000');
+    body.addColorStop(.62,'#030107');
+    body.addColorStop(.9,'#0a0614');
+    body.addColorStop(1,'#150b25');
+    ctx.fillStyle=body;
+    ctx.fill();
+
+    /* 3. 齿：无描边、暗色填充、齿尖圆润，沿口缘向内 */
+    var N=13;
+    for(var i=0;i<N;i++){
+      var a0=i/N*TAU, a1=(i+0.5)/N*TAU, a2=(i+1)/N*TAU;
+      var j1=rnd(i+5), j2=rnd(i+17);
+      var len=base*(0.155+j1*0.085)*(1-biteT*0.42);
+      var rRoot=base*0.995*edgeR(a0,phase,amp);
+      var rRoot2=base*0.995*edgeR(a2,phase,amp);
+      var tipR=base*0.86*edgeR(a1,phase,amp)-len;
+
+      var x1=cx+Math.cos(a0)*rRoot,  y1=cy+Math.sin(a0)*rRoot;
+      var x2=cx+Math.cos(a2)*rRoot2, y2=cy+Math.sin(a2)*rRoot2;
+      var tx=cx+Math.cos(a1)*tipR,   ty=cy+Math.sin(a1)*tipR;
+
+      /* 齿根两侧稍向内的控制点，让齿有肉感 */
+      var c1x=cx+Math.cos(a0+0.045)*(rRoot-len*0.55), c1y=cy+Math.sin(a0+0.045)*(rRoot-len*0.55);
+      var c2x=cx+Math.cos(a2-0.045)*(rRoot2-len*0.55), c2y=cy+Math.sin(a2-0.045)*(rRoot2-len*0.55);
+
+      ctx.beginPath();
+      ctx.moveTo(x1,y1);
+      ctx.quadraticCurveTo(c1x,c1y,tx,ty);
+      ctx.quadraticCurveTo(c2x,c2y,x2,y2);
+      ctx.closePath();
+
+      var tg=ctx.createLinearGradient(
+        cx+Math.cos(a1)*base*0.98, cy+Math.sin(a1)*base*0.98,
+        tx,ty
+      );
+      tg.addColorStop(0,'rgba(24,12,42,.95)');
+      tg.addColorStop(.45,'rgba(38,20,66,.9)');
+      tg.addColorStop(1,'rgba(66,38,110,.55)');
+      ctx.fillStyle=tg;
+      ctx.fill();
+    }
+
+    /* 4. 中心喉咙：纯黑，压住齿根内侧 */
+    var core=ctx.createRadialGradient(cx,cy,0,cx,cy,base*0.70);
+    core.addColorStop(0,'#000');
+    core.addColorStop(.62,'#000');
+    core.addColorStop(.86,'rgba(3,1,8,.94)');
+    core.addColorStop(1,'rgba(10,5,20,0)');
+    ctx.fillStyle=core;
+    ctx.beginPath();ctx.arc(cx,cy,base*0.70,0,TAU);ctx.fill();
+
+    /* 5. 咬合瞬间，喉咙深处泛一点紫 */
+    if(biteT>0.02){
+      var glow=ctx.createRadialGradient(cx,cy,0,cx,cy,base*0.62);
+      glow.addColorStop(0,'rgba(150,100,235,'+(0.30*biteT)+')');
+      glow.addColorStop(.5,'rgba(90,50,160,'+(0.14*biteT)+')');
+      glow.addColorStop(1,'rgba(0,0,0,0)');
+      ctx.fillStyle=glow;
+      ctx.beginPath();ctx.arc(cx,cy,base*0.62,0,TAU);ctx.fill();
+    }
+
+    requestAnimationFrame(draw);
+  }
+  draw();
+
+  var count=0;
+
+  function sparks(){
+    for(var i=0;i<8;i++){
+      var a=Math.random()*TAU;
+      var d=W*0.33+Math.random()*W*0.2;
+      var el=document.createElement('div');
+      el.className='spark';
+      var w=(2+Math.random()*3.4).toFixed(1);
+      el.style.width=w+'px';el.style.height=w+'px';
+      el.style.left='50%';el.style.top='50%';
+      el.style.setProperty('--sx',(Math.cos(a)*d).toFixed(1)+'px');
+      el.style.setProperty('--sy',(Math.sin(a)*d).toFixed(1)+'px');
+      el.style.animationDelay=(Math.random()*0.05)+'s';
+      stage.appendChild(el);
+      (function(n){setTimeout(function(){n.remove();},560);})(el);
+    }
+  }
+  function floatNum(){
+    var el=document.createElement('div');
+    el.className='float';el.textContent='+1';
+    el.style.left='50%';el.style.top='48%';
+    stage.appendChild(el);
+    setTimeout(function(){el.remove();},1000);
+  }
+  function shake(){
+    document.body.classList.remove('shake');
+    void document.body.offsetWidth;
+    document.body.classList.add('shake');
+    setTimeout(function(){document.body.classList.remove('shake');},160);
+  }
+
+  var SHICHEN=['子时','丑时','寅时','卯时','辰时','巳时','午时','未时','申时','酉时','戌时','亥时'];
+  var day=1, sc=0;
+  setInterval(function(){
+    sc++;
+    if(sc>=12){sc=0;day++;}
+    document.getElementById('day').textContent=day;
+    document.getElementById('shichen').textContent=SHICHEN[sc];
+  },5000);
+
+  cv.addEventListener('pointerdown',function(e){
+    e.preventDefault();
+    count++;
+    num.textContent=count.toLocaleString();
+    biteT=1;
+    sparks();floatNum();shake();
+  });
+})();
+</script>
+</body>
+</html>

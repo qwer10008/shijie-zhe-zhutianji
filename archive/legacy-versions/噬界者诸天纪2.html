@@ -1,0 +1,1671 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>噬界者·诸天纪 II — 叠盒纪</title>
+<style>
+:root{
+  --bg:#05060a; --panel:#0d0f18; --panel2:#12141f; --panel3:#181b2a;
+  --line:#232638; --line2:#2e3248;
+  --tx:#e8e2d6; --dim:#8a8499; --dim2:#5c5870;
+  --purple:#b04aff; --purple2:#8a35c9;
+  --gold:#d4a94e; --green:#63c98d; --cyan:#5ac8e0; --red:#e0566b; --orange:#e7a05a;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--bg);color:var(--tx);font:14px/1.7 "Microsoft YaHei","PingFang SC",sans-serif;overflow:hidden}
+#app{display:grid;grid-template-rows:60px 1fr;height:100vh}
+/* ---------- 顶栏 ---------- */
+header{display:flex;align-items:center;gap:16px;padding:0 18px;background:linear-gradient(180deg,#0c0d15,#0a0b12);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;white-space:nowrap}
+.brand h1{font:21px/1 "Noto Serif SC","STSong","SimSun",serif;color:var(--purple);letter-spacing:3px}
+.brand .sub{font-size:11px;color:var(--dim2);letter-spacing:1px}
+/* 境界徽记 */
+#sigil{width:40px;height:40px;position:relative;flex:none}
+#sigil svg{position:absolute;inset:0;animation:spin 24s linear infinite}
+#sigil .core{position:absolute;inset:11px;border-radius:50%;background:radial-gradient(circle,var(--purple) 0%,var(--purple2) 60%,transparent 75%);box-shadow:0 0 12px var(--purple)}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* 顶栏资源 */
+.resbar{display:flex;gap:20px;flex:1;align-items:baseline;flex-wrap:wrap;min-width:0}
+.res{display:flex;align-items:baseline;gap:6px;white-space:nowrap}
+.res .v{font:600 17px "Noto Serif SC",serif;color:var(--tx)}
+.res .v.gold{color:var(--gold)}
+.res .r{font-size:11px;color:var(--green)}
+.res .r.down{color:var(--red)}
+.res label{color:var(--dim);font-size:11px}
+.hbtns{display:flex;gap:8px;align-items:center}
+.realm-tag{font:14px "Noto Serif SC",serif;color:var(--gold);letter-spacing:2px;border:1px solid #3a3120;padding:4px 12px;border-radius:2px;background:rgba(212,169,78,.06);white-space:nowrap}
+/* ---------- 按钮 ---------- */
+.btn{background:#161826;border:1px solid var(--line2);color:var(--tx);padding:5px 13px;font-size:13px;cursor:pointer;border-radius:3px;font-family:inherit;transition:border-color .15s,color .15s}
+.btn:hover{border-color:var(--purple);color:#fff}
+.btn.primary{background:var(--purple2);border-color:var(--purple);color:#fff;font-weight:600}
+.btn.primary:hover{background:#a355e8}
+.btn.gold{background:#2e2718;border-color:var(--gold);color:var(--gold)}
+.btn.gold:hover{background:#3d3220}
+.btn.danger{background:#2a161c;border-color:#5a2a34;color:#e88}
+.btn.ghost{background:transparent}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.btn.big{padding:10px 24px;font-size:15px}
+/* ---------- 主布局 ---------- */
+#main{display:grid;grid-template-columns:132px 1fr 296px;overflow:hidden}
+nav{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;padding-top:12px}
+.tabbtn{position:relative;padding:13px 10px 13px 18px;color:var(--dim);cursor:pointer;font-size:14px;border-left:3px solid transparent;user-select:none;letter-spacing:1px}
+.tabbtn:hover{color:var(--tx);background:#141624}
+.tabbtn.active{color:var(--purple);border-left-color:var(--purple);background:#171527;font-weight:600}
+.tabbtn .cnt{position:absolute;right:9px;top:12px;background:var(--red);color:#fff;font-size:10px;line-height:1;padding:3px 5px;border-radius:8px}
+.tabbtn.locked{opacity:.35;pointer-events:none}
+#content{overflow-y:auto;padding:18px 22px;min-width:0}
+/* ---------- 右栏 · 纪事 ---------- */
+#logpanel{background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;min-width:0}
+.lp-h{padding:11px 15px;border-bottom:1px solid var(--line);color:var(--gold);font:14px "Noto Serif SC","STSong","SimSun",serif;letter-spacing:3px}
+#loglist{flex:1;overflow-y:auto;padding:8px 12px;font-size:12px;line-height:1.6}
+.logline{margin-bottom:6px;color:var(--dim);word-break:break-all}
+.logline .lt{color:var(--dim2);margin-right:5px;font-size:10px}
+.logline.c-sys{color:#7f7aa0}
+.logline.c-plan{color:var(--cyan)}
+.logline.c-event{color:var(--gold)}
+.logline.c-legion{color:var(--green)}
+.logline.c-war{color:var(--red);font-weight:600}
+.logline.c-chain{color:var(--orange)}
+.logline.c-break{color:var(--purple);font-weight:600}
+/* ---------- 通用 ---------- */
+.panel{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:14px 16px;margin-bottom:14px}
+.panel h3{font:15px "Noto Serif SC","STSong","SimSun",serif;color:var(--purple);margin-bottom:10px;letter-spacing:1px}
+.panel h3 small{color:var(--dim);font-size:11px;font-weight:400;margin-left:8px;letter-spacing:0}
+.badge{display:inline-block;font-size:10px;line-height:1;padding:3px 6px;border-radius:3px;margin-right:4px;vertical-align:1px}
+.b-small{background:#232c38;color:#9fc0d8}
+.b-medium{background:#1e3326;color:#7ed8a0}
+.b-large{background:#3a2c1c;color:#e7b06b}
+.b-civ{background:#2b2340;color:#b9a3ec}
+.bar{height:8px;background:#1a1c28;border-radius:4px;overflow:hidden;flex:1}
+.bar .fill{height:100%;background:linear-gradient(90deg,#5a3b9e,var(--red));border-radius:4px;transition:width .2s linear}
+.bar.thin{height:5px}
+.chip{display:inline-block;padding:4px 12px;border:1px solid var(--line2);border-radius:14px;font-size:12px;color:var(--dim);cursor:pointer;margin:0 6px 6px 0;user-select:none}
+.chip:hover{color:var(--tx)}
+.chip.active{border-color:var(--purple);color:var(--purple);background:#1c1630}
+.tip{color:var(--dim);font-size:12px;line-height:1.8}
+.sep{border:none;border-top:1px solid var(--line);margin:10px 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hidden{display:none!important}
+/* ---------- 本源主页 ---------- */
+#homeLayout{display:grid;grid-template-columns:172px 1fr;gap:16px}
+/* 叠界图 */
+#stackMap{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:12px;display:flex;flex-direction:column;gap:8px}
+#stackMap .sm-h{font:13px "Noto Serif SC",serif;color:var(--gold);letter-spacing:3px;text-align:center;margin-bottom:2px}
+.stackbox{border:1px solid var(--line);border-radius:5px;padding:9px 10px;text-align:center;position:relative;transition:all .3s;background:#0f1119}
+.stackbox .nm{font:14px "Noto Serif SC",serif;letter-spacing:2px}
+.stackbox .st{font-size:10px;color:var(--dim2);margin-top:2px}
+.stackbox.folded{border-color:#3a5a44;background:linear-gradient(180deg,#101a14,#0e1511)}
+.stackbox.folded .nm{color:var(--green)}
+.stackbox.current{border-color:var(--purple);background:linear-gradient(180deg,#1c1630,#141022);animation:curPulse 2.4s ease-in-out infinite}
+.stackbox.current .nm{color:var(--purple)}
+.stackbox.locked{opacity:.32}
+@keyframes curPulse{50%{box-shadow:0 0 14px rgba(176,74,255,.35)}}
+/* 深渊之口 */
+#maw{display:flex;flex-direction:column;align-items:center;padding:6px 0 2px}
+#mawBtn{width:158px;height:158px;border-radius:50%;border:2px solid var(--purple2);cursor:pointer;position:relative;background:radial-gradient(circle at 38% 32%,#2c1440 0%,#150822 55%,#0a0512 100%);transition:transform .08s;flex:none}
+#mawBtn:hover{transform:scale(1.03)}
+#mawBtn:active{transform:scale(.96)}
+#mawBtn .ring{position:absolute;inset:-9px;border-radius:50%;border:1px dashed rgba(176,74,255,.35);animation:spin 30s linear infinite}
+#mawBtn .inner{position:absolute;inset:26px;border-radius:50%;background:radial-gradient(circle,#000 0%,#1d0d33 78%);box-shadow:inset 0 0 24px #000;display:flex;align-items:center;justify-content:center}
+#mawBtn .txt{font:16px "Noto Serif SC",serif;color:var(--purple);letter-spacing:3px;text-align:center;line-height:1.5}
+#mawYield{font-size:12px;color:var(--gold);margin-top:8px}
+#mawCount{font-size:11px;color:var(--dim2);margin-top:2px}
+/* 大数字 */
+#bigNum{text-align:center;margin:6px 0 2px}
+#bigNum .v{font:600 34px/1.2 "Noto Serif SC",serif;color:var(--gold);letter-spacing:1px}
+#bigNum .u{font-size:14px;color:var(--dim);margin-left:6px}
+/* 建筑行 */
+.brow{display:grid;grid-template-columns:1.4fr auto auto;gap:10px;align-items:center;padding:8px 10px;border-bottom:1px solid #191b28;cursor:pointer;border-radius:3px}
+.brow:hover{background:#181b2a}
+.brow.cant{opacity:.45;cursor:default}
+.brow .nm b{font-size:13px}
+.brow .nm .d{font-size:11px;color:var(--dim2);display:block}
+.brow .each{font-size:11px;color:var(--green);white-space:nowrap}
+.brow .cost{font-size:12px;color:var(--gold);white-space:nowrap}
+.brow .own{font-size:12px;color:var(--dim);text-align:right;min-width:34px}
+/* 牧场 */
+.ranchrow{display:flex;align-items:center;gap:10px;padding:7px 10px;border-bottom:1px solid #191b28}
+.ranchrow .nm{color:var(--green);font-size:13px;min-width:110px}
+.ranchrow .val{font-size:12px;color:var(--tx)}
+/* ---------- 目标(诸天页) ---------- */
+.prow{display:grid;grid-template-columns:1.35fr 1fr 1.2fr auto;gap:10px;align-items:center;padding:9px 12px;border-bottom:1px solid #1a1c28}
+.prow:hover{background:#141624}
+.prow .nm b{font-size:13px}
+.prow .res{font-size:11px;color:var(--dim)}
+.prow .prog{display:flex;align-items:center;gap:8px;min-width:0}
+.prow .pct{font-size:11px;color:var(--dim);width:38px;text-align:right}
+.prow .ops{display:flex;gap:6px}
+.prow .ops .btn{padding:3px 9px;font-size:12px}
+/* ---------- 军团 ---------- */
+.legioncard{border:1px solid var(--line);border-radius:6px;padding:12px 14px;margin-bottom:10px;background:#141420}
+.generalist{display:flex;gap:14px;flex-wrap:wrap;margin:6px 0}
+.gl{flex:1;min-width:130px;background:#101219;border:1px solid var(--line);border-radius:5px;padding:10px 12px}
+.gl label{display:block;font-size:11px;color:var(--dim2);margin-bottom:3px}
+.gl b{font:16px "Noto Serif SC",serif;color:var(--tx)}
+/* ---------- 科技 ---------- */
+.tcard{border:1px solid var(--line);border-radius:6px;padding:12px 14px;margin-bottom:10px;background:#141420}
+.tcard.done{border-color:#2b4a36;background:#12201a}
+.tcard.lock{opacity:.5}
+.tcard .t{font-weight:600;display:flex;justify-content:space-between;align-items:center}
+.tcard .t .cost{color:var(--gold);font-size:12px}
+.tcard .d{font-size:12px;color:var(--dim);margin:6px 0}
+.tcard .rq{font-size:11px;color:var(--red)}
+.volh{font:15px "Noto Serif SC",serif;color:var(--gold);letter-spacing:2px;margin:18px 0 10px;border-bottom:1px solid var(--line);padding-bottom:6px}
+/* ---------- 卷宗 ---------- */
+.evcard{border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:4px;padding:10px 14px;margin-bottom:10px;background:#141420}
+.evcard.urgent{border-left-color:var(--red);animation:pulse 1.6s infinite}
+.evcard .t{font-weight:600;margin-bottom:4px}
+.evcard .cd{font-size:11px;color:var(--red)}
+.chaincard{border:1px solid var(--line);border-radius:6px;padding:12px 14px;margin-bottom:10px;background:#12141f}
+.chaincard .t{font:14px "Noto Serif SC",serif;color:var(--orange);letter-spacing:1px;margin-bottom:6px}
+.chaincard .node{font-size:12px;color:var(--dim);padding:3px 0 3px 16px;position:relative}
+.chaincard .node::before{content:'';position:absolute;left:2px;top:9px;width:7px;height:7px;border-radius:50%;background:var(--line2)}
+.chaincard .node.done{color:var(--tx)}
+.chaincard .node.done::before{background:var(--green)}
+.chaincard .node.cur{color:var(--orange)}
+.chaincard .node.cur::before{background:var(--orange);box-shadow:0 0 6px var(--orange)}
+.chaincard .node.lock{color:var(--dim2)}
+.hist{font-size:12px;color:var(--dim);padding:4px 0;border-bottom:1px dashed #20202e}
+.hist b{color:var(--tx)}
+/* ---------- 弹窗 ---------- */
+#overlay{position:fixed;inset:0;background:rgba(4,4,10,.8);display:flex;align-items:center;justify-content:center;z-index:50}
+#modal{width:min(680px,92vw);max-height:86vh;overflow-y:auto;background:var(--panel2);border:1px solid #3a3a56;border-radius:8px;padding:22px 26px;box-shadow:0 0 60px rgba(120,80,220,.25)}
+.m-title{font:18px "Noto Serif SC","STSong","SimSun",serif;color:var(--gold);margin-bottom:12px;letter-spacing:1px}
+.m-title.urgent{color:var(--red)}
+.m-text{white-space:pre-wrap;color:var(--tx);line-height:1.9;margin-bottom:18px;font-size:14px}
+.choices{display:flex;flex-direction:column;gap:8px}
+.choice{text-align:left;background:#181828;border:1px solid var(--line2);border-radius:5px;padding:10px 14px;color:var(--tx);cursor:pointer;font-family:inherit;font-size:13px}
+.choice:hover{border-color:var(--purple);background:#1e1a30}
+.choice:disabled{opacity:.35;cursor:not-allowed}
+.choice b{color:var(--gold)}
+.choice span{display:block;color:var(--dim);font-size:12px;margin-top:2px}
+/* ---------- 突破仪式 ---------- */
+#ritual{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 40%,#141022 0%,#05060a 70%);z-index:80;display:flex;align-items:center;justify-content:center;overflow-y:auto}
+.rit-inner{text-align:center;max-width:720px;padding:30px}
+.rit-vert{display:flex;justify-content:center;gap:34px;margin:30px 0 10px}
+.rit-vert span{writing-mode:vertical-rl;font:52px/1 "Noto Serif SC","STSong","SimSun",serif;color:var(--gold);letter-spacing:18px;text-shadow:0 0 26px rgba(212,169,78,.4);animation:ritFloat 3s ease-in-out infinite}
+.rit-vert span:nth-child(2){animation-delay:.4s;color:var(--purple);text-shadow:0 0 26px rgba(176,74,255,.4)}
+.rit-vert span:nth-child(3){animation-delay:.8s}
+@keyframes ritFloat{50%{transform:translateY(-10px)}}
+.rit-text{white-space:pre-wrap;text-align:left;color:var(--tx);line-height:2.1;font-size:14px;margin:26px 0;background:rgba(212,169,78,.04);border:1px solid #3a3120;border-radius:6px;padding:18px 22px}
+.rit-gain{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin-bottom:24px}
+.rit-gain div{background:#12141f;border:1px solid var(--line);border-radius:6px;padding:10px 16px;min-width:150px}
+.rit-gain label{display:block;font-size:11px;color:var(--dim2);margin-bottom:4px}
+.rit-gain b{font:18px "Noto Serif SC",serif;color:var(--gold)}
+/* 突破粒子 */
+.particle{position:fixed;width:4px;height:4px;border-radius:50%;background:var(--gold);pointer-events:none;z-index:81;animation:rise 3.2s ease-in forwards}
+@keyframes rise{0%{transform:translateY(0);opacity:.9}100%{transform:translateY(-90vh);opacity:0}}
+/* ---------- 结局 ---------- */
+#ending{position:fixed;inset:0;background:rgba(3,3,8,.97);z-index:99;display:flex;align-items:center;justify-content:center;overflow-y:auto}
+.endbox{width:min(780px,94vw);padding:40px 44px;text-align:center}
+.endbox h1{font:30px "Noto Serif SC","STSong","SimSun",serif;letter-spacing:5px;margin-bottom:26px}
+.endbox .gold{color:var(--gold)} .endbox .red{color:var(--red)} .endbox .purple{color:var(--purple)} .endbox .dim{color:var(--dim)} .endbox .green{color:var(--green)}
+.endbox p{white-space:pre-wrap;text-align:left;color:var(--tx);line-height:2;margin-bottom:14px;font-size:14px}
+.endstats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:26px 0;text-align:center}
+.endstats div{background:#12121e;border:1px solid var(--line);border-radius:6px;padding:10px}
+.endstats label{display:block;color:var(--dim);font-size:11px}
+.endstats b{color:var(--gold);font-size:16px}
+/* ---------- 滚动条 ---------- */
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:#2c2c42;border-radius:4px}
+::-webkit-scrollbar-track{background:transparent}
+@media (max-width:1180px){#main{grid-template-columns:110px 1fr}#logpanel{display:none}#homeLayout{grid-template-columns:1fr}#stackMap{flex-direction:row;flex-wrap:wrap}#stackMap .stackbox{flex:1;min-width:120px}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="brand">
+      <div id="sigil"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="none" stroke="#b04aff" stroke-width="1.2" stroke-dasharray="6 4" opacity=".8"/><circle cx="20" cy="20" r="12.5" fill="none" stroke="#d4a94e" stroke-width=".8" stroke-dasharray="2 5" opacity=".7"/></svg><div class="core"></div></div>
+      <div><h1>噬界者·诸天纪</h1><div class="sub">II · 叠盒纪 — 深渊意志的飞升之路</div></div>
+    </div>
+    <div class="resbar" id="resbar"></div>
+    <div class="realm-tag" id="realmTag">洞天境 · 食位面者</div>
+    <div class="hbtns">
+      <button class="btn" data-act="save">保存</button>
+      <button class="btn" data-act="help">帮助</button>
+      <button class="btn danger" data-act="reset">重置</button>
+    </div>
+  </header>
+  <div id="main">
+    <nav id="nav"></nav>
+    <main id="content"></main>
+    <aside id="logpanel"><div class="lp-h">天 道 纪 事</div><div id="loglist"></div></aside>
+  </div>
+</div>
+<div id="overlay" class="hidden"><div id="modal"></div></div>
+<div id="ritual" class="hidden"></div>
+<div id="ending" class="hidden"></div>
+
+<script>
+'use strict';
+/* =========================================================
+ * 噬界者·诸天纪 II —— 叠盒式增量游戏(单文件)
+ * =========================================================
+ * 设计核心「叠盒」:
+ *   境0 洞天境(食位面者) —— 资源:寿元(年)  爆炸:染天 → 千界
+ *   境1 千界境(猎千界者) —— 资源:道基(枚)  爆炸:道化 → 法则
+ *   境2 法则境(织法者)   —— 资源:法则(缕)  爆炸:超脱 → 混沌
+ *   境3 混沌境(临渊者)   —— 资源:鸿蒙(粒)  爆炸:叩门 → 彼岸(终局)
+ * 每一层:
+ *   积累(点击深渊之口 + 建筑挂机 + 军团侵蚀 + 科技增益)
+ *   → 达标后触发「突破仪式」(爆炸)
+ *   → 旧层折叠为牧场(继续挂机产出上层资源) + 获得道痕永久倍率
+ *   → 新层开启新资源单位 / 新目标 / 新机制 / 新剧情链
+ * 借鉴:
+ *   - Cookie Clicker: 建筑曲线(成本×1.15)、点击有意义、转生倍率
+ *   - Universal Paperclips: 阶段切换重塑规则、叙事推进
+ *   - 修仙网文: 境界飞升、诸天万界、牧养收割、混沌神魔、彼岸之门
+ *   - 《映界》: 万界联军反攻 / 镜点防线 / 联合政府
+ *   - 《长青仙》: 彼岸之门 / 穿越者幽默 / 小人物视角
+ * 操作原则:
+ *   - 一切自动化默认开启; 玩家只决策「买什么 / 研什么 / 关键抉择 / 何时突破」
+ *   - 军团为聚合体, 无个体微操; 剧情化身只出现在卷宗中
+ * ========================================================= */
+
+/* ============ 0. 基础工具 ============ */
+const $=s=>document.querySelector(s);
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const rint=(a,b)=>Math.floor(rnd(a,b+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function weightedPick(w){let s=0;for(const k in w)s+=w[k];let r=Math.random()*s;for(const k in w){r-=w[k];if(r<=0)return k;}return Object.keys(w)[0];}
+let _uid=0;
+const uid=p=>(p||'x')+(_uid++)+'_'+Math.random().toString(36).slice(2,7);
+const Fmt={
+  u:['万','亿','兆','京','垓','秡','穰','沟','涧','正','载','极','恒河沙','阿僧祇','那由他','不可思议','无量','大数'],
+  num(n){
+    if(typeof n!=='number'||Number.isNaN(n))return '—';
+    if(!isFinite(n))return '∞';
+    n=Math.max(0,n);
+    if(n<10&&n>0)return (Math.round(n*100)/100+'').replace(/\.?0+$/,'');
+    if(n<10000)return n<100&&n>0?(Math.round(n*10)/10+'').replace(/\.0$/,''):Math.floor(n)+'';
+    let i=-1,v=n;
+    while(v>=10000&&i<this.u.length-1){v/=10000;i++;}
+    return (Math.round(v*100)/100)+this.u[i];
+  },
+  time(t){if(typeof t!=='number'||!isFinite(t)||t<0)return '0秒';
+    const h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=Math.floor(t%60);
+    return (h?h+'时':'')+(m?m+'分':'')+s+'秒';}
+};
+function spawnParticles(n){
+  for(let i=0;i<n;i++){
+    const p=document.createElement('div');p.className='particle';
+    p.style.left=rnd(20,80)+'vw';p.style.top=rnd(55,95)+'vh';
+    p.style.background=Math.random()<.5?'var(--gold)':'var(--purple)';
+    p.style.animationDuration=rnd(2.2,4)+'s';
+    document.body.appendChild(p);setTimeout(()=>p.remove(),4200);
+  }
+}
+
+/* ============ 1. DATA · 境界注册表(核心扩展点) ============ */
+/* 每层: id/name/sub  资源(resName/resUnit/resColor)
+   主产(mawBase/mawGrowth 点击产出)  突破(breakNeed={devour,stock})
+   牧场换算(旧层1单位/s → 新层 r2lRate 单位/s) */
+const LAYERS=[
+  {id:'cave',  name:'洞天境',sub:'食位面者',resName:'寿元',resUnit:'年',resColor:'#63c98d',
+   mawBase:5,mawGrowth:0.42,r2lRate:0.012,
+   breakNeed:{devour:36,stock:2e6},breakTitle:'染 天'},
+  {id:'thou',  name:'千界境',sub:'猎千界者',resName:'道基',resUnit:'枚',resColor:'#5ac8e0',
+   mawBase:300,mawGrowth:0.5,r2lRate:0.005,
+   breakNeed:{devour:30,stock:5e7},breakTitle:'道 化'},
+  {id:'law',   name:'法则境',sub:'织法者',resName:'法则',resUnit:'缕',resColor:'#b9a3ec',
+   mawBase:2e4,mawGrowth:0.55,r2lRate:0.003,
+   breakNeed:{devour:24,stock:6e9},breakTitle:'超 脱'},
+  {id:'chaos', name:'混沌境',sub:'临渊者',resName:'鸿蒙',resUnit:'粒',resColor:'#e77c5a',
+   mawBase:1e6,mawGrowth:0.6,r2lRate:0,
+   breakNeed:{devour:18,stock:8e12},breakTitle:'叩 门'},
+];
+const ENDGAME='beyond';
+const layerIdx=id=>LAYERS.findIndex(l=>l.id===id);
+const curLayer=()=>LAYERS[S.layer];
+const curRes=()=>curLayer().resName;
+
+/* 建筑表: 按境分组。cost 为该境资源; each 为每座/s 产出。
+   成本增长×1.15(Cookie Clicker 曲线)。unlock 需前置科技或前置建筑数 */
+const BUILDINGS={
+  cave:[
+    {id:'tendril', name:'界膜魔须',  cost:15,     each:0.1,   d:'从深渊探出的第一缕根须, 触到界膜便开始吮吸。'},
+    {id:'shade',   name:'暗影孵化巢',cost:120,    each:1,     d:'在位面阴面孵化影子, 一百个影子就有一百张嘴。'},
+    {id:'abyss',   name:'蚀渊',      cost:1300,   each:8,     d:'以本源之力洞开一个小型深渊, 位面物质自发坠入。'},
+    {id:'host',    name:'穿越者宿主',cost:12000,  each:47,    d:'给穿越者发系统。他们爬得越快, 摔下来喂你时越肥。'},
+    {id:'chaosf',  name:'混沌资助人',cost:130000, each:260,   d:'资助每个位面的野心家。战乱与饥饿, 是最好的调味。'},
+    {id:'altar',   name:'星图祭坛',  cost:1.4e6,  each:1400,  d:'把吞噬过的坐标炼成祭坛, 祭坛又引来新的坐标。'},
+    {id:'mill',    name:'位面磨盘',  cost:2e7,    each:7800,  d:'整座位面被架在磨盘上, 缓缓碾成最细的本源粉末。'},
+    {id:'stomach', name:'虚空之胃',  cost:3.3e8,  each:44000, d:'据说它曾经是一个神明的腹腔。现在它只为你工作。'},
+  ],
+  thou:[
+    {id:'daotai',  name:'道胎',      cost:60,     each:0.5,   d:'以染天之力孕育的胚胎, 呼吸间吞吐一座位面牧场的产息。'},
+    {id:'abyss2',  name:'千界魔渊',  cost:600,    each:4,     d:'魔渊张开在千界之隙, 世界意志也堵不住这个洞。'},
+    {id:'puppet',  name:'万界傀儡朝',cost:6000,   each:24,    d:'一千个世界的傀儡皇帝, 每天把国库搬进深渊。'},
+    {id:'luck',    name:'气运掠夺者',cost:6e4,    each:130,   d:'斩断千界的气运之线, 织进自己的本源。'},
+    {id:'mill2',   name:'千界磨盘',  cost:6e5,    each:666,   d:'小千世界在磨眼排队。磨出的粉末, 就是道基。'},
+    {id:'furnace', name:'法则熔炉',  cost:6e6,    each:3500,  d:'千界的法则被丢进炉里重炼, 炼出你自己的道。'},
+    {id:'shadow2', name:'诸天投影',  cost:6e7,    each:18000, d:'本源投在诸天每个角落。万物生长, 皆在为你结果。'},
+    {id:'corpse',  name:'天道残骸',  cost:6e8,    each:95000, d:'某位堕落天道的尸骸被你拖回深渊。它还在漏出道则。'},
+  ],
+  law:[
+    {id:'rune',    name:'法则符文',  cost:150,    each:1,     d:'从大千世界抄录的法则残句。抄得多了, 便成了你的经。'},
+    {id:'angler',  name:'天道垂钓者',cost:2000,   each:8,     d:'以世界为饵, 钓中央天道垂下的丝。'},
+    {id:'loom',    name:'大千织机',  cost:2.5e4,  each:60,    d:'织机不知疲倦。每一梭, 都把一方大千织进你的道体。'},
+    {id:'court',   name:'牧场天庭',  cost:3e5,    each:450,   d:'不杀, 只牧。天庭替你收租, 万世不竭。'},
+    {id:'karma',   name:'因果树',    cost:4e6,    each:3200,  d:'种下一个文明, 收获它的全部因果。'},
+    {id:'wheel',   name:'轮回井',    cost:5e7,    each:22000, d:'众生在井里转世, 每一圈都磨下一点法则碎屑。'},
+    {id:'daobody', name:'天道织躯',  cost:6e8,    each:150000,d:'用自己的法则编织一具天道之躯。织成之日, 即超脱之时。'},
+    {id:'lamp',    name:'彼岸灯塔',  cost:8e9,    each:1e6,   d:'灯塔的光照不到的地方, 传来了低语。'},
+  ],
+  chaos:[
+    {id:'womb',    name:'鸿蒙胎',    cost:1e4,    each:50,    d:'混沌中孕育的未判之胎, 出生即吞噬。'},
+    {id:'vortex',  name:'混沌漩涡',  cost:2.5e5,  each:400,   d:'把混沌搅成漩涡。漩涡中心, 是你的嘴。'},
+    {id:'slayer',  name:'神魔屠场',  cost:5e6,    each:3200,  d:'混沌神魔在此排队赴死。它们管这里叫"猎场"。'},
+    {id:'tide',    name:'潮汐之塔',  cost:1e8,    each:25000, d:'每一场鸿蒙潮汐, 都被塔尖接住、囤积、吞下。'},
+    {id:'sea',     name:'鸿蒙熔海',  cost:2e9,    each:200000,d:'熔化鸿蒙, 浇铸永恒。'},
+    {id:'fuel',    name:'永恒之薪堆',cost:4e10,   each:1.6e6, d:'薪柴是过去的纪元。火焰是你的饥饿。'},
+    {id:'gate',    name:'叩门祭坛',  cost:8e11,   each:1.3e7, d:'祭坛越高, 门后的低语越清晰。'},
+    {id:'whisper', name:'门后低语',  cost:1.6e13, each:1e8,   d:'"进来。"——它说。你从未听过如此温柔的声音。'},
+  ],
+};
+const bDefs=L=>BUILDINGS[LAYERS[L].id]||[];
+
+/* ============ 2. 状态 ============ */
+const S={
+  v:2, over:false, endingId:null, started:false,
+  t:0, lastReal:Date.now(),
+  layer:0,                       // 当前境(0-3), 4=终局
+  res:[0,0,0,0],                 // 各境资源存量(寿元/道基/法则/鸿蒙)
+  totalEarned:[0,0,0,0],         // 各境累计获得(突破判定/道痕)
+  devoured:[0,0,0,0],            // 各境吞噬计数
+  stats:{c0:0,c1:0,c2:0},        // 保留: 各境小/中/大类目标计数
+  folded:[],                     // 折叠的境(牧场) {layer, ranchRate}
+  daohen:0,                      // 道痕(全局倍率)
+  breakAvail:false,
+  legion:{count:0,tier:0},       // 军团: 数量+代级(每境突破+1代)
+  buildings:{},                  // id->count
+  techs:{}, method:0,
+  flags:{}, chains:{}, chainState:{},
+  pending:[], evHistory:[], evCd:22,
+  mirrorCd:0,                    // 镜点刷新
+  freeTargets:{},                // 游离目标(点击吞噬/军团吃) layer->array
+  absorbCd:0,                    // 亲自吞噬冷却
+  log:[], offlineClaim:null,
+  ui:{tab:'home',filter:'all'},
+};
+
+/* ============ 3. CORE · 通用效果聚合 ============ */
+/* 纪事日志(环形缓冲) */
+function log(cat,msg){
+  S.log.push({t:S.t,cat,msg});
+  if(S.log.length>200)S.log.splice(0,S.log.length-200);
+  UI.dirty.add('log');
+}
+let FX={convert:1,clickMult:1,legionPow:1,legionCostMult:1,drainShield:0,resMult:[1,1,1,1],breakBoost:1,mirKiller:0,chainLuck:0};
+function recalcFX(){
+  const a={convert:1,clickMult:1,legionPow:1,legionCostMult:1,drainShield:0,resMult:[1,1,1,1],breakBoost:1,mirKiller:0,chainLuck:0};
+  for(const t of TECHS)if(S.techs[t.id]){
+    for(const k in t.fx){
+      if(k==='resMult'){for(let i=0;i<4;i++)a.resMult[i]*=(1+(t.fx.resMult[i]||0));}
+      else if(k==='convert'||k==='clickMult'||k==='legionPow'||k==='legionCostMult'||k==='drainShield'||k==='breakBoost'||k==='mirKiller'||k==='chainLuck')a[k]*=t.fx[k];
+    }
+  }
+  a.dohenMult=1+S.daohen*0.02;
+  FX=a;
+}
+const dhMult=()=>1+S.daohen*0.02;
+
+/* 产出速率: 当前境 建筑 + 军团 + 牧场(产当前资源的一部分? 不——牧场产上层资源, 换算表在layer) */
+function buildingRate(L){
+  let s=0;const defs=bDefs(L);
+  for(const b of defs)s+=(S.buildings[b.id]||0)*b.each;
+  return s;
+}
+function legionRate(L){
+  /* 军团侵蚀产出: 军数×侵蚀力×境系数 */
+  return S.legion.count*legionPowEach()* legionLayerMult(L);
+}
+function legionLayerMult(L){return [0.5,6,90,1500][L]||0;}
+function legionPowEach(){return 2*FX.legionPow*(1+S.legion.tier*0.6);}
+function ranchInflow(L){
+  /* 牧场产出: 每个折叠境按换算率产当前资源 */
+  let s=0;
+  for(const f of S.folded){
+    const r2l=LAYERS[f.layer].r2lRate;
+    if(!r2l)continue;
+    s+=f.ranchRate*r2l*Math.pow(3.2,S.layer-f.layer-1);
+  }
+  return s;
+}
+/* 当前资源总速率(显示/离线用) */
+function incomePerSec(L){
+  L=L===undefined?S.layer:L;
+  const base=(buildingRate(L)+legionRate(L))*FX.resMult[L]*FX.convert;
+  if(L===S.layer)return (base+ranchInflow(L))*dhMult();
+  return base*dhMult();
+}
+/* 点击产出 */
+function mawYield(){
+  const L=S.layer,d=LAYERS[L];
+  const base=d.mawBase*(1+S.devoured[L]*d.mawGrowth);
+  return base*FX.clickMult*dhMult();
+}
+function clickMaw(){
+  const gain=mawYield();
+  gainRes(S.layer,gain);
+  /* 每3次点击折算1个吞噬数(点击对突破有贡献, 但主要靠军团/亲自吞) */
+  S.mawClicks=(S.mawClicks||0)+1;
+  if(S.mawClicks%3===0)S.devoured[S.layer]++;
+  UI.floatMaw(gain);
+  checkBreak();
+}
+function gainRes(L,x,earned){
+  if(x<=0)return;
+  S.res[L]+=x;
+  if(earned!==false){S.totalEarned[L]+=x;checkBreak();}
+}
+function spendRes(L,x){
+  if(S.res[L]<x)return false;
+  S.res[L]-=x;return true;
+}
+function markStats(){
+  /* 保留简单统计 */
+}
+
+/* ============ 4. SYSTEM · 游离目标(诸天页) ============ */
+/* 每境的猎物: 名字/规模/抗性/价值。军团自动吃, 玩家可「亲自吞噬」(立即吃完, 冷却) */
+const TARGET_DEFS={
+  cave:[
+    {size:'small', name:'小位面',  w:62, res:[80,320],    resist:[20,60],   civ:0.12},
+    {size:'medium',name:'中位面',  w:30, res:[400,2200],  resist:[180,520], civ:0.7},
+    {size:'large', name:'大位面',  w:8,  res:[4000,22000],resist:[900,2600],civ:1},
+  ],
+  thou:[
+    {size:'small', name:'小千世界',w:60, res:[6000,26000],   resist:[900,2400],    civ:0.5},
+    {size:'medium',name:'中千世界',w:32, res:[3e4,1.6e5],    resist:[5000,1.4e4],  civ:0.85},
+    {size:'large', name:'大千雏形',w:8,  res:[2.4e5,1.2e6],  resist:[2.6e4,7e4],   civ:1},
+  ],
+  law:[
+    {size:'small', name:'法则碎片域',w:55,res:[3e5,1.4e6],  resist:[5e4,1.4e5],   civ:0.6},
+    {size:'medium',name:'大千世界',  w:35,res:[2e6,1e7],    resist:[3.4e5,9e5],   civ:0.9},
+    {size:'large', name:'天道垂丝',  w:10,res:[1.6e7,8e7],  resist:[1.8e6,5e6],   civ:1},
+  ],
+  chaos:[
+    {size:'small', name:'混沌星屑',  w:55,res:[2e7,1e8],    resist:[4e6,1.2e7],   civ:0.4},
+    {size:'medium',name:'混沌神魔',  w:35,res:[1.4e8,7e8],  resist:[3e7,9e7],     civ:0.85},
+    {size:'large', name:'未判鸿蒙',  w:10,res:[1.2e9,6e9],  resist:[1.6e8,5e8],   civ:1},
+  ],
+};
+const TGT_NAMES={
+  PN_A:['灰','青','幽','蚀','枯','寒','赤','玄','荒','寂','沉','晦','墨','煞','霜','暗','衍','归'],
+  PN_B:['风','岩','渊','林','海','尘','星','雾','壤','潮','峰','川','虚','宇'],
+  PN_S:['界','域','境','宇','寰'],
+};
+const CIVS={
+  tribal:{name:'原始部落',w:3,tier:1}, wudao:{name:'武道文明',w:2.4,tier:2},
+  tech:{name:'科技文明',w:2.6,tier:2}, magic:{name:'魔法文明',w:2.4,tier:2},
+  mech:{name:'机械文明',w:1.6,tier:2}, xiuxian:{name:'修仙文明',w:1.6,tier:3},
+  shinto:{name:'神道文明',w:1.2,tier:3}, void:{name:'虚空族裔',w:0.9,tier:3},
+  honghuang:{name:'洪荒势力',w:0.3,tier:4},
+};
+const HERO_NAMES={
+  tech:['执政官·墨辰','天网中枢'],magic:['大法师·维萨里','奥术女皇·薇拉'],
+  mech:['机械神格·零一','智械·烛龙'],xiuxian:['剑主·凌霄','道祖·太一','紫微天皇'],
+  shinto:['神皇·烛阴','司命大神'],wudao:['武帝·项擎苍','拳圣·孤鸿'],
+  tribal:['大酋长·石斧'],void:['虚空执政·渊'],honghuang:['混沌魔神','先天圣人'],none:['无名者'],
+};
+const heroOf=c=>pick(HERO_NAMES[c]||HERO_NAMES.none);
+const TRANS_NAMES=['王铁柱','李二狗','陈默','赵日天','叶良辰','龙傲天','张伟','萧无极','林惊鸿','周扒皮','张河'];
+function planeName(civ){
+  let n=pick(TGT_NAMES.PN_A)+pick(TGT_NAMES.PN_B)+pick(TGT_NAMES.PN_S);
+  if(civ&&Math.random()<0.7)n=CIVS[civ].name+'·'+n;
+  return n;
+}
+function genTarget(L,quiet){
+  const defs=TARGET_DEFS[LAYERS[L].id];
+  const tw={};defs.forEach((d,i)=>tw[i]=d.w);
+  const ti=parseInt(weightedPick(tw),10);
+  const T=defs[ti];
+  const civPool={};for(const k in CIVS)if(CIVS[k].tier<=ti+1&&Math.random()<T.civ)civPool[k]=CIVS[k].w;
+  const civ=Object.keys(civPool).length?weightedPick(civPool):null;
+  const scale=Math.pow(1.16,S.devoured[L]);
+  const p={
+    id:uid('t'),layer:L,size:T.size,name:planeName(civ),civ,
+    value:rnd(T.res[0],T.res[1])*(civ?1.3:1)*Math.pow(scale,0.55),
+    resistance:rnd(T.resist[0],T.resist[1])*(civ?1+ti*0.3:1)*Math.pow(scale,0.42),
+    prog:0,foundAt:S.t,
+  };
+  p.value=Math.round(p.value);p.resistance=Math.round(p.resistance);
+  return p;
+}
+function targetCap(L){return 14;}
+function ensureTargets(){
+  for(let L=0;L<=Math.min(S.layer,3);L++){
+    S.freeTargets[L]=S.freeTargets[L]||[];
+    /* 每秒自然刷新: 军团吃掉后补货; 但数量不足时缓慢浮现 */
+    /* 每秒约浮现 1 个新猎物(军团吃掉后补货) */
+    const need=targetCap(L)-S.freeTargets[L].length;
+    if(need>0&&Math.random()<0.08){
+      const t=genTarget(L,true);
+      S.freeTargets[L].push(t);
+      if(L===S.layer)UI.dirty.add('planes');
+    }
+  }
+}
+/* 亲自吞噬: 立即吃掉一个目标(爆发手段, 冷却60s, 总能得手) */
+function absorbTarget(id){
+  const arr=S.freeTargets[S.layer];const i=arr.findIndex(t=>t.id===id);
+  if(i<0)return;
+  const t=arr[i];
+  arr.splice(i,1);
+  S.devoured[S.layer]++;
+  const gain=t.value*1.25*FX.resMult[S.layer]*FX.convert*dhMult();
+  gainRes(S.layer,gain);
+  S.absorbCd=60;
+  log('plan','你亲自撕开「'+t.name+'」的界膜, 整个位面坠入腹中(+'+Fmt.num(gain)+' '+curRes()+')。');
+  UI.dirty.add('planes');UI.dirty.add('home');
+  checkBreak();
+}
+function legionTotalPower(){return S.legion.count*legionPowEach()*100;}
+
+/* ============ 5. SYSTEM · 军团(聚合体, 无个体微操) ============ */
+const LEGION_NAMES=['魔军','暗影军团','蚀渊军团','噬界军团'];
+function legionCost(){
+  const base=500*Math.pow(4.6,S.layer)*Math.pow(1.32,S.legion.count);
+  return Math.round(base*FX.legionCostMult);
+}
+function buyLegion(){
+  const cost=legionCost();
+  if(!spendRes(S.layer,cost)){log('sys','寿元不足以炼制军团(需 '+Fmt.num(cost)+' '+curRes()+')。');return;}
+  S.legion.count++;
+  log('legion','第'+(S.legion.count)+'支'+pick(LEGION_NAMES)+'自深渊中成形, 魔军规模 '+S.legion.count+'。');
+  UI.dirty.add('legion');UI.dirty.add('home');
+}
+/* 军团 tick: 自动侵蚀游离目标 */
+function tickLegion(dt){
+  if(S.legion.count<=0)return;
+  const pw=S.legion.count*legionPowEach();
+  for(let L=0;L<=Math.min(S.layer,3);L++){
+    const arr=S.freeTargets[L];if(!arr||!arr.length)continue;
+    /* 军团优先吃当前层; 旧层目标也顺带清掉(收益换算后很薄, 但清屏) */
+    for(const t of arr.slice()){
+      t.prog+=pw*dt*(L===S.layer?1:0.4);
+      if(t.prog>=t.resistance){
+        const i=arr.indexOf(t);if(i>=0)arr.splice(i,1);
+        S.devoured[L]++;
+        const gain=t.value*(L===S.layer?1:0.3)*FX.resMult[L]*FX.convert*dhMult();
+        gainRes(L,gain);
+        if(L===S.layer&&Math.random()<0.4)log('legion','魔军啃穿了「'+t.name+'」(+'+Fmt.num(gain)+' '+LAYERS[L].resName+')。');
+        UI.dirty.add('planes');
+        checkBreak();
+      }
+    }
+  }
+}
+
+/* ============ 6. SYSTEM · 突破(叠盒爆炸) ============ */
+function breakCheck(){
+  if(S.flags.gateOpen)return false;
+  if(S.layer>=LAYERS.length-1&&!S.techs.gate_open)return false;
+  if(S.layer>=LAYERS.length)return false;
+  const d=LAYERS[S.layer].breakNeed;
+  return S.devoured[S.layer]>=d.devour&&S.res[S.layer]>=d.stock;
+}
+function checkBreak(){
+  const av=breakCheck();
+  if(av!==S.breakAvail){S.breakAvail=av;if(av)log('break','本源躁动——「'+LAYERS[S.layer].breakTitle+'」的时机已至。前往「本源」推动突破。');}
+}
+function doBreak(){
+  if(!breakCheck())return;
+  const L=S.layer,d=LAYERS[L];
+  const stock=S.res[L];
+  const earned=S.totalEarned[L];
+  const daohenGain=Math.max(3,Math.floor(Math.pow(earned/1e4,0.2)*FX.breakBoost));
+  /* 终局分支: 混沌境突破=叩门, 直接进入结局抉择 */
+  if(L+1>=LAYERS.length){
+    S.res[L]=0;
+    S.flags.gateOpen=true;
+    S.daohen+=daohenGain;
+    recalcFX();
+    log('break','【叩 门】薪堆燃尽, 祭坛成形。彼岸之门在你面前缓缓显形——门后的低语温柔依旧:"回来。"+ 道痕+'+daohenGain+'。');
+    S.breakAvail=false;
+    UI.showGateChoice(daohenGain);
+    UI.dirty.add('all');
+    Save.save();
+    return;
+  }
+  const nextRes=Math.max(d.breakNeed.stock*0.06,Math.pow(stock,0.42)*FX.breakBoost*3);
+  S.res[L]=0;
+  S.folded.push({layer:L,ranchRate:buildingRate(L)+legionRate(L)});
+  S.daohen+=daohenGain;
+  S.res[L+1]+=nextRes;S.totalEarned[L+1]+=nextRes;
+  S.layer=L+1;S.legion.tier++;
+  recalcFX();
+  /* 开启新境主线卷宗 */
+  const chainMap={1:'c_thou',2:'c_law',3:'c_chaos'};
+  if(chainMap[S.layer])ChainSystem.start(chainMap[S.layer]);
+  log('break','【'+d.breakTitle+'】'+d.name+'折叠为牧场, 道痕+'+daohenGain+'。踏入'+LAYERS[S.layer].name+'——'+LAYERS[S.layer].sub+'。');
+  S.breakAvail=false;
+  UI.showRitual(daohenGain,nextRes);
+  UI.dirty.add('all');
+  Save.save();
+}
+
+/* ============ 7. SYSTEM · 镜点(千界+ 借鉴《映界》: 联军防线) ============ */
+function mirrorActive(){return S.layer>=1;}
+function tickMirror(dt){
+  if(!mirrorActive()||S.layer>=4)return;
+  S.mirrorCd-=dt;
+  if(S.mirrorCd<=0){
+    S.mirrorCd=rnd(70,120);
+    if(Math.random()<0.6)triggerEvent('mirror_line',{});
+  }
+}
+
+/* ============ 8. TECH · 大道演化(四卷) ============ */
+const TECHS=[
+  /* —— 洞天卷(vol:0) —— */
+  {vol:0,id:'digest1',   name:'幽影消化',  cost:120,   req:[],              d:'全部资源产出 +25%。',fx:{convert:1.25}},
+  {vol:0,id:'click1',    name:'饕餮之口',  cost:300,   req:[],              d:'深渊之口吞噬产出 ×2。',fx:{clickMult:2}},
+  {vol:0,id:'legion1',   name:'炼魔军典',  cost:800,   req:['click1'],      d:'军团侵蚀力 +60%。',fx:{legionPow:1.6}},
+  {vol:0,id:'res2',      name:'界膜同调',  cost:2500,  req:['digest1'],     d:'寿元产出 +50%。',fx:{resMult:[0.5,0,0,0]}},
+  {vol:0,id:'click2',    name:'吞天之窍',  cost:8000,  req:['legion1'],     d:'吞噬产出再 ×2。',fx:{clickMult:2}},
+  {vol:0,id:'legion2',   name:'万影军阵',  cost:2.5e4, req:['legion1'],     d:'军团侵蚀力 +100%, 炼制成本 -20%。',fx:{legionPow:2,legionCostMult:0.8}},
+  {vol:0,id:'break1',    name:'染天大典仪轨',cost:6e4,req:['res2','click2'],d:'突破所得道基与道痕 +25%。',fx:{breakBoost:1.25}},
+  /* —— 千界卷(vol:1) —— */
+  {vol:1,id:'daowen',    name:'道纹显化',  cost:5e4,   req:[],              d:'道基产出 +30%。',fx:{resMult:[0,0.3,0,0]}},
+  {vol:1,id:'luck_theft',name:'气运窃夺',  cost:2e5,   req:['daowen'],      d:'吞噬产出 ×1.5。',fx:{clickMult:1.5}},
+  {vol:1,id:'legion3',   name:'千界远征',  cost:8e5,   req:['daowen'],      d:'军团侵蚀力 ×2。',fx:{legionPow:2}},
+  {vol:1,id:'mirror1',   name:'魔镜拆解',  cost:3e6,   req:['luck_theft'],  d:'镜点事件收益提升, 联军防线战力 -25%。',fx:{mirKiller:1.25}},
+  {vol:1,id:'daoshen',   name:'道身初成',  cost:1.5e7, req:['legion3'],     d:'全部产出 +40%。',fx:{convert:1.4}},
+  {vol:1,id:'break2',    name:'道化仪轨',  cost:8e7,   req:['daoshen','mirror1'],d:'突破所得 +30%。',fx:{breakBoost:1.3}},
+  /* —— 法则卷(vol:2) —— */
+  {vol:2,id:'fazr_copy', name:'抄录天经',  cost:8e6,   req:[],              d:'法则产出 +30%。',fx:{resMult:[0,0,0.3,0]}},
+  {vol:2,id:'pastoral',  name:'牧者之道',  cost:5e7,   req:['fazr_copy'],   d:'牧场产出效率 +50%。',fx:{convert:1.5}},
+  {vol:2,id:'loomsong',  name:'织机颂',    cost:3e8,   req:['fazr_copy'],   d:'吞噬产出 ×1.8。',fx:{clickMult:1.8}},
+  {vol:2,id:'daopawn',   name:'傀儡天道',  cost:2e9,   req:['pastoral'],    d:'军团侵蚀力 ×2.2。',fx:{legionPow:2.2}},
+  {vol:2,id:'break3',    name:'超脱仪轨',  cost:1.2e10,req:['daopawn','loomsong'],d:'突破所得 +35%。',fx:{breakBoost:1.35}},
+  /* —— 混沌卷(vol:3) —— */
+  {vol:3,id:'womb_eat',  name:'噬胎之道',  cost:5e9,   req:[],              d:'鸿蒙产出 +30%。',fx:{resMult:[0,0,0,0.3]}},
+  {vol:3,id:'godhunt',   name:'猎神团',    cost:4e10,  req:['womb_eat'],    d:'军团侵蚀力 ×2.5。',fx:{legionPow:2.5}},
+  {vol:3,id:'tide_ride', name:'驭潮者',    cost:3e11,  req:['godhunt'],     d:'吞噬产出 ×2。',fx:{clickMult:2}},
+  {vol:3,id:'gate_open', name:'叩门之钥',  cost:5e12,  req:['tide_ride'],   d:'让「叩门」突破成为可能——通往彼岸。',fx:{}},
+];
+function techCost(t){return t.cost;}
+function buyTech(id){
+  const t=TECHS.find(x=>x.id===id);
+  if(!t||S.techs[id])return;
+  if(!t.req.every(r=>S.techs[r]))return;
+  if(t.vol>S.layer){log('sys','「'+t.name+'」属于更高境界的道。先突破。');return;}
+  if(!spendRes(S.layer,techCost(t))){log('sys','寿元不足以参悟「'+t.name+'」。');return;}
+  S.techs[id]=true;recalcFX();
+  log('sys','【大道】「'+t.name+'」参悟功成——'+t.d);
+  UI.dirty.add('tech');UI.dirty.add('home');
+}
+
+/* ============ 9. 存档 ============ */
+function sanitizeLoaded(){
+  const n=(v,d)=>(typeof v==='number'&&isFinite(v))?v:d;
+  S.t=Math.max(0,n(S.t,0));
+  S.layer=clamp(Math.floor(n(S.layer,0)),0,3);
+  for(let i=0;i<4;i++){
+    S.res[i]=Math.max(0,n(S.res[i],0));
+    S.totalEarned[i]=Math.max(0,n(S.totalEarned[i],0));
+    S.devoured[i]=Math.max(0,Math.floor(n(S.devoured[i],0)));
+  }
+  S.daohen=Math.max(0,n(S.daohen,0));
+  S.legion=(S.legion&&typeof S.legion==='object')?S.legion:{count:0,tier:0};
+  S.legion.count=Math.max(0,Math.floor(n(S.legion.count,0)));
+  S.legion.tier=clamp(Math.floor(n(S.legion.tier,0)),0,4);
+  S.buildings=(S.buildings&&typeof S.buildings==='object')?S.buildings:{};
+  for(const L of LAYERS)for(const b of BUILDINGS[L.id])S.buildings[b.id]=Math.max(0,Math.floor(n(S.buildings[b.id],0)));
+  S.techs=(S.techs&&typeof S.techs==='object')?S.techs:{};
+  S.folded=Array.isArray(S.folded)?S.folded.filter(f=>f&&typeof f.layer==='number'&&f.layer>=0&&f.layer<S.layer).map(f=>({layer:f.layer,ranchRate:Math.max(0,n(f.ranchRate,1))})):[];
+  S.flags=(S.flags&&typeof S.flags==='object')?S.flags:{};
+  S.chains=(S.chains&&typeof S.chains==='object')?S.chains:{};
+  S.chainState=(S.chainState&&typeof S.chainState==='object')?S.chainState:{};
+  S.pending=Array.isArray(S.pending)?S.pending:[];
+  S.evHistory=Array.isArray(S.evHistory)?S.evHistory.slice(0,30):[];
+  S.log=Array.isArray(S.log)?S.log.slice(-200):[];
+  S.freeTargets={};
+  for(let L=0;L<=3;L++)S.freeTargets[L]=[];
+  S.ui=Object.assign({tab:'home',filter:'all'},(S.ui&&typeof S.ui==='object')?S.ui:{});
+  if(!['home','planes','legion','tech','events','log'].includes(S.ui.tab))S.ui.tab='home';
+  S.evCd=n(S.evCd,22);S.mirrorCd=n(S.mirrorCd,0);S.absorbCd=Math.max(0,n(S.absorbCd,0));
+  S.breakAvail=breakCheck();
+}
+const Save={
+  key:'darkwill_save_v2',
+  save(){if(!S.started)return;try{localStorage.setItem(this.key,JSON.stringify({v:2,s:S,last:Date.now()}));}catch(e){}},
+  load(){try{
+    const raw=localStorage.getItem(this.key);if(!raw)return false;
+    const d=JSON.parse(raw);if(!d||d.v!==2||!d.s||!d.s.started)return false;
+    const offlineMs=Math.max(0,Date.now()-(d.last||Date.now()));
+    Object.assign(S,d.s);
+    S.started=true;
+    sanitizeLoaded();
+    recalcFX();
+    /* 离线收益: 牧场+建筑+军团(当前境), 按时长衰减 */
+    if(offlineMs>60000){
+      const hrs=offlineMs/3600000;
+      const eff=hrs<=2?1:hrs<=8?0.6:0.4;
+      const capped=Math.min(hrs,24)*3600;
+      const gain=incomePerSec()*capped*eff;
+      if(gain>0){
+        gainRes(S.layer,gain,false);
+        S.offlineClaim={gain,hrs,eff};
+      }
+    }
+    for(const it of S.pending||[]){it.deadline=S.t+(EV[it.evId]?EV[it.evId].timeout||50:50);}
+    return true;
+  }catch(e){return false;}},
+  reset(){try{localStorage.removeItem(this.key);}catch(e){}location.reload();}
+};
+
+/* ============ 10. GAME LOOP ============ */
+const Game={
+  tick(dt){
+    if(!S.started||S.over)return;
+    S.t+=dt;
+    /* 建筑+军团+牧场产出(当前境) */
+    const inc=incomePerSec();
+    if(inc>0)gainRes(S.layer,inc*dt,false);
+    /* 旧境资源也随其自身产出继续累积(只对折叠层, 供牧场显示成长) */
+    for(const f of S.folded){
+      const r=buildingRate(f.layer)+legionRate(f.layer);
+      f.ranchRate=r*FX.resMult[f.layer]*FX.convert*dhMult();
+    }
+    tickLegion(dt);
+    ensureTargets();
+    EventSystem.tick(dt);
+    tickMirror(dt);
+    if(S.absorbCd>0)S.absorbCd-=dt;
+    checkBreak();
+    S.saveCd=(S.saveCd||0)-dt;if(S.saveCd<=0){S.saveCd=20;Save.save();}
+  }
+};
+const Loop={
+  last:0,acc:0,
+  start(){const f=ts=>{
+    try{
+      if(!this.last)this.last=ts;
+      let dt=(ts-this.last)/1000;this.last=ts;
+      if(dt>0.25)dt=0.25;
+      this.acc+=dt;let n=0;
+      while(this.acc>=0.1&&n<30){
+        try{Game.tick(0.1);}catch(err){console.error('[tick]',err);}
+        this.acc-=0.1;n++;
+      }
+      try{UI.frame(dt*1000);}catch(err){console.error('[ui]',err);}
+    }catch(err){console.error('[loop]',err);}
+    requestAnimationFrame(f);
+  };requestAnimationFrame(f);}
+};
+/* ============ 11. EVENT · 事件系统 ============ */
+const EV={};
+const regEvent=def=>{EV[def.id]=def;};
+function later(evId,delay,data){S.chains[uid('c')]={evId,at:S.t+delay,data};}
+function triggerEvent(id,data){
+  const def=EV[id];if(!def)return;
+  if(def.once&&S.flags['ev:'+id])return;
+  const ctx=def.build?def.build(data||{}):(data||{});
+  if(ctx===null||ctx===undefined)return;
+  if(def.once)S.flags['ev:'+id]=true;
+  fireEvent(def,ctx);
+}
+function fireEvent(def,ctx){
+  if(def.onFire)def.onFire(ctx);
+  if(def.silent)return;
+  const choices=def.choices.map(c=>({label:c.label,desc:c.desc||'',ok:c.hidden?!c.hidden(ctx):true}));
+  const item={uid:uid('e'),evId:def.id,title:def.title,text:def.text(ctx),choices,ctx,
+    deadline:S.t+(def.timeout||50),urgent:!!def.urgent,shown:false};
+  S.pending.push(item);
+  UI.dirty.add('events');
+  log('event','【事件】'+def.title);
+  if(item.urgent)UI.checkUrgent();
+}
+function chooseEvent(uidv,idx,isTimeout){
+  const i=S.pending.findIndex(x=>x.uid===uidv);
+  if(i<0){if(Modal.cur===uidv)Modal.close();return;}
+  const it=S.pending[i];
+  const def=EV[it.evId];
+  if(def){
+    let c=def.choices[idx];
+    if(!c)c=def.choices[def.choices.length-1];
+    if(c){
+      S.evHistory.unshift({t:S.t,title:def.title,choice:c.label,timeout:!!isTimeout});
+      if(S.evHistory.length>30)S.evHistory.pop();
+      try{c.act(it.ctx,it);}catch(err){console.error(err);log('sys','(因果紊乱: '+err.message+')');}
+    }
+  }
+  S.pending.splice(i,1);
+  UI.dirty.add('events');
+  if(Modal.cur===uidv)Modal.close();
+}
+const EventSystem={
+  tick(dt){
+    S.evCd-=dt;
+    if(S.evCd<=0){
+      S.evCd=rnd(26,44);
+      if(Math.random()<0.55)this.roll();
+    }
+    for(const k in S.chains){
+      const c=S.chains[k];
+      if(S.t>=c.at){delete S.chains[k];triggerEvent(c.evId,c.data);}
+    }
+    for(const it of S.pending.slice()){
+      if(Modal.cur===it.uid)continue;
+      if(S.t>it.deadline)chooseEvent(it.uid,EV[it.evId]?(EV[it.evId].fallbackIdx!=null?EV[it.evId].fallbackIdx:EV[it.evId].choices.length-1):0,true);
+    }
+    /* 剧情链推进 */
+    ChainSystem.tick(dt);
+  },
+  roll(){
+    const cands=[];
+    for(const id in EV){
+      const def=EV[id];
+      if(!def.weight||def.weight<=0)continue;
+      if(def.once&&S.flags['ev:'+id])continue;
+      if(def.cond&&!def.cond())continue;
+      const ctx=def.build?def.build({}):{};
+      if(ctx===null||ctx===undefined)continue;
+      cands.push({def,ctx,w:def.weight});
+    }
+    if(!cands.length)return;
+    let total=0;for(const c of cands)total+=c.w;
+    let r=Math.random()*total;
+    for(const c of cands){r-=c.w;if(r<=0){fireEvent(c.def,c.ctx);return;}}
+  }
+};
+
+/* ============ 12. DATA · 随机事件池(四境) ============ */
+/* —— 境0 洞天 —— */
+regEvent({id:'purge_cult',title:'清剿邪教令',weight:8,fallbackIdx:1,
+  cond:()=>S.layer===0,
+  build:()=>{const t=pick(S.freeTargets[0]||[]);return t?{tgt:t,hero:heroOf(t.civ||'none')}:null;},
+  text:c=>'【'+c.tgt.name+'】\n至强者「'+c.hero+'」登临天穹, 昭告亿万生灵:\n"黑暗邪祟, 蛊惑人心——凡吾之民, 见影即焚!"\n\n焚影之火烧向你的魔须。',
+  choices:[
+    {label:'正面镇压',desc:'军团扑灭清剿军(胜: 目标抗性瓦解, 吞噬加快)',act:c=>{
+      const t=c.tgt;const pw=legionTotalPower();
+      if(pw>t.resistance*1.5){gainRes(0,t.value*0.3);log('war','军团一缕魔念撕碎「'+c.hero+'」的诏令(+'+Fmt.num(t.value*0.3)+' 寿元)。');}
+      else{log('war','镇压失利——诸天开始警惕黑暗。军团侵蚀暂时受挫。');S.flags.cultFervor=(S.flags.cultFervor||0)+1;}
+    }},
+    {label:'敛息蛰伏',desc:'沉寂一会儿(立即获得 60 秒产出, 无风险)',act:()=>{
+      gainRes(0,incomePerSec(0)*60);log('event','你收敛一切气息, 像一滴墨溶进深海。');}},
+    {label:'弃子断腕',desc:'放弃此目标(无所得, 亦无所失)',act:c=>{
+      const arr=S.freeTargets[0];const i=arr?arr.indexOf(c.tgt):-1;
+      if(i>=0)arr.splice(i,1);log('event','你斩断了伸向「'+c.tgt.name+'」的魔须。');UI.dirty.add('planes');}},
+  ]});
+regEvent({id:'tech_boom',title:'界膜谐振炮',weight:6,fallbackIdx:1,
+  cond:()=>S.layer===0&&(S.freeTargets[0]||[]).some(t=>t.civ==='tech'||t.civ==='mech'),
+  build:()=>{const t=(S.freeTargets[0]||[]).find(t=>t.civ==='tech'||t.civ==='mech');return t?{tgt:t}:null;},
+  text:c=>'【'+c.tgt.name+'】\n'+CIVS[c.tgt.civ].name+'爆发出惊人的创造力——"界膜谐振炮"已进入原型阶段。\n\n他们开始系统性地测绘那层"墙"。',
+  choices:[
+    {label:'策反研究员',desc:'军团渗透(销毁图纸, 目标价值+20%)',act:c=>{
+      const t=c.tgt;t.value*=1.2;log('event','首席研究员深夜失踪。谐振炮图纸连同研究所一起化为灰烬——但他的家人已在你的餐桌上。');}},
+    {label:'提前收割',desc:'立刻吃掉该目标(价值×1.1, 跳过侵蚀)',act:c=>{
+      const arr=S.freeTargets[0];const i=arr.indexOf(c.tgt);
+      if(i>=0){arr.splice(i,1);S.devoured[0]++;const g=c.tgt.value*1.1*dhMult();gainRes(0,g);log('plan','你等不到他们造出炮了——「'+c.tgt.name+'」整块被吞下(+'+Fmt.num(g)+' 寿元)。');UI.dirty.add('planes');}}},
+    {label:'赌它造不出来',desc:'观察(60秒后见分晓)',act:c=>{later('tech_boom_after',60,{tgtId:c.tgt.id});}},
+  ]});
+regEvent({id:'tech_boom_after',title:'原型炮试射',weight:0,silent:1,
+  build:d=>{const t=(S.freeTargets[0]||[]).find(t=>t.id===d.tgtId);return t?{tgt:t}:null;},
+  onFire:c=>{if(Math.random()<0.45){c.tgt.resistance*=1.4;log('event','「'+c.tgt.name+'」的原型炮试射成功——他们摸到了界膜的纹理!(抗性+40%)');}
+    else log('event','「'+c.tgt.name+'」的谐振炮在点火时炸掉了半个首都。虚惊一场。');},
+  choices:[{label:'-',act:()=>{}}]});
+regEvent({id:'yinyang_spring',title:'阴阳二气泉',weight:5,fallbackIdx:0,
+  cond:()=>S.layer===0,
+  build:()=>({v:incomePerSec(0)*90+200}),
+  text:()=>'魔须在位面深层触到了一汪温热的泉——阴阳二气未分之地, 万物之源。\n\n这是比血肉精纯百倍的食物。',
+  choices:[
+    {label:'一饮而尽',desc:'立刻汲取大量寿元',act:c=>{gainRes(0,c.v);log('event','你饮尽了阴阳泉, 一缕先天之气游走四肢百骸(+'+Fmt.num(c.v)+' 寿元)。');}},
+    {label:'灌入军团',desc:'军团侵蚀力永久 +3%',act:()=>{S.legionPowPerm=(S.legionPowPerm||1)*1.03;recalcFX();log('legion','阴阳泉被引入魔军躯壳——它们的獠牙更长了。');}},
+  ]});
+regEvent({id:'world_tree',title:'世界树残枝',weight:4,fallbackIdx:0,
+  cond:()=>S.layer<=1,
+  build:()=>({v:incomePerSec(S.layer)*120+500}),
+  text:()=>'魔须缠上了一段仍在生长的枯枝——世界树的残躯, 承载位面生机的骨架。\n\n吃掉它, 或者把它炼进本源。',
+  choices:[
+    {label:'连根吞吃',desc:'立刻汲取大量资源',act:c=>{gainRes(S.layer,c.v);log('event','世界树残枝在你腹中寸寸断裂, 亭亭如盖的生机尽归于此(+'+Fmt.num(c.v)+' '+curRes()+')。');}},
+    {label:'炼入本源',desc:'全部资源产出永久 +2%',act:()=>{S.flags.treeConvert=(S.flags.treeConvert||0)+0.02;recalcFX2();log('event','世界树残枝化作一根黑色的"胃"——消化效率永久+2%。');}},
+  ]});
+regEvent({id:'transmigrator_tale',title:'宿主来信',weight:6,fallbackIdx:0,
+  cond:()=>S.layer>=0&&(S.buildings.host||0)>0||S.layer>=1,
+  build:()=>({n:pick(TRANS_NAMES)}),
+  text:c=>'系统宿主「'+c.n+'」从诸天传回一封信:\n\n"系统你个老六!说好的开局一条狗, 装备全靠捡呢?我怎么捡了一路棺材?!"\n\n——信的末尾附了一张新鲜的位面坐标图。他大概不知道那是他的老家。',
+  choices:[
+    {label:'嘉奖',desc:'军团士气高涨(侵蚀力临时+10%, 90秒)',act:c=>{
+      S.flags.legionBuffUntil=S.t+90;log('legion','「'+c.n+'」收到回信:一个"赞"的表情。他哭了, 然后更疯狂地修仙了。');}},
+    {label:'嘲弄',desc:'气运反噬(立刻+3%当前资源, 但下一事件更快)',act:c=>{
+      gainRes(S.layer,S.res[S.layer]*0.03);S.evCd=8;log('event','你回复:"棺材越多, 说明你爬得越高。"宿主沉默了, 但干劲更足——恐惧也是生产力。');}},
+  ]});
+/* —— 境1 千界 —— */
+regEvent({id:'mirror_line',title:'镜点防线',weight:0,auto:1,fallbackIdx:1,
+  cond:()=>S.layer>=1&&S.layer<4,
+  build:()=>({}),
+  text:()=>'万界联军的探子沿着你吞噬留下的"孔洞"逆向回溯, 在千界之隙建立了镜点防线。\n\n镜面另一侧, 是他们集结的远征军。(借镜《映界》: 联军在镜点修长城, 只等一个反攻的时机。)',
+  choices:[
+    {label:'拔除镜点',desc:'军团强攻(胜: 缴获大量资源; 败: 损失一成资源)',act:()=>{
+      const pw=legionTotalPower()*(S.techs.mirror1?1.4:1)*FX.mirKiller;
+      const foe=8*Math.pow(S.devoured[1]+5,1.3)*(S.layer>=2?40:1);
+      if(pw>foe){const g=incomePerSec()*140+curRes()*0.06;gainRes(S.layer,g);log('war','魔军拔除了镜点防线, 缴获远征军辎重(+'+Fmt.num(g)+' '+curRes()+')。');}
+      else{const loss=S.res[S.layer]*0.1;S.res[S.layer]-=loss;log('war','镜点守军出乎意料地顽强。远征军反推了一程(-'+Fmt.num(loss)+' '+curRes()+')。');}
+    }},
+    {label:'镜面对峙',desc:'按兵不动(防线自行风化, 无事发生)',act:()=>{log('event','你在镜面另一侧静静看着他们修长城。工期漫长, 联军的预算永远在路上。');}},
+    {label:'假情报',desc:'投放假坐标误导联军(下一镜点延迟, 资源+4%)',act:()=>{
+      gainRes(S.layer,S.res[S.layer]*0.04);S.mirrorCd+=80;log('event','一卷伪造的"深渊坐标图"流入联军参谋部。他们连夜远征了一片空白虚空。');}},
+  ]});
+regEvent({id:'alliance_form',title:'万界同盟',weight:5,once:1,fallbackIdx:1,
+  cond:()=>S.layer===1,
+  build:()=>({}),
+  text:()=>'太多千界在同一片黑暗里消失了。\n\n幸存的千界放下万年恩怨, 缔结「万界同盟」—— four 个联合政府签署了《深渊协约》: 共享界膜情报, 共建镜点防线, 共组远征军。\n\n(你认得这套路: 十年作壁上观, 十一年反攻, 三十一年内乱……历史总是惊人地相似。)',
+  choices:[
+    {label:'挑拨离间',desc:'伪造宣战书(同盟内讧, 资源+8%)',act:()=>{gainRes(1,S.res[1]*0.08);log('event','一封"泄露"的密函让四个联合政府互相猜忌。同盟的第一次全体会议不欢而散。');}},
+    {label:'示威',desc:'吞掉一个中千世界示强(军团战力威慑+)',act:()=>{
+      const arr=S.freeTargets[1]||[];const t=arr.find(x=>x.size!=='small')||arr[0];
+      if(t){const i=arr.indexOf(t);arr.splice(i,1);S.devoured[1]++;const g=t.value*1.25*dhMult();gainRes(1,g);log('war','你当着联军探子的面, 慢条斯理地吃掉了一个中千世界(+'+Fmt.num(g)+' 道基)。');UI.dirty.add('planes');}
+      else{gainRes(1,S.res[1]*0.05);log('war','示威的目标刚好被吃完了。你随手撕了联军的一面镜墙。');}}},
+    {label:'放任结盟',desc:'同盟兴衰如四季, 皆是盘中餐',act:()=>{S.flags.allianceFormed=true;log('event','你冷眼看着万界同盟的旗帜升起。旗帜越鲜艳, 烧起来越暖和。');}},
+  ]});
+regEvent({id:'luck_heist',title:'气运劫案',weight:6,fallbackIdx:0,
+  cond:()=>S.layer===1,
+  build:()=>({}),
+  text:()=>'荒唐事: 某千界的气运金龙被一伙"律贼"偷走了——当着十万天兵的面。\n\n为首的贼人不慌不忙, 把金龙熔了, 铸成一寸高的小金龙, 放回原位。\n\n现在, 两国为此开战了。赃物在我们手上。',
+  choices:[
+    {label:'熔了吃掉',desc:'气运入腹(资源+10%)',act:()=>{gainRes(1,S.res[1]*0.1);log('event','一寸金龙的气运在你腹中化开, 醇厚绵长。战争的火焰则是最好的下酒菜。');}},
+    {label:'还给皇帝',desc:'物归原主(该千界气运恢复, 军团侵蚀该界+15%进度)',act:()=>{
+      const arr=S.freeTargets[1]||[];if(arr.length)arr[0].prog+=arr[0].resistance*0.15;
+      log('event','小金龙回到了龙座上。皇帝大喜过望——他不知道, 真龙早就在你的胃里了。');}},
+    {label:'招募律贼',desc:'这群人才值得录用(军团永久+1支)',act:()=>{S.legion.count++;log('legion','律贼们加入了魔军。他们的入伙仪式是偷走你的一缕魔念——你笑了笑, 没点破。');}},
+  ]});
+/* —— 境2 法则 —— */
+regEvent({id:'shepherd_q',title:'牧者之问',weight:6,fallbackIdx:0,
+  cond:()=>S.layer===2,
+  build:()=>({}),
+  text:()=>'一方大千世界跪伏在你的法则之下, 求一条生路:\n\n"我们愿世代供奉, 岁贡法则之丝。只求——留一脉香火。"\n\n杀, 还是牧?这是每个执掌诸天者都要回答的问题。',
+  choices:[
+    {label:'牧之',desc:'开辟牧场(牧场产出效率永久+8%)',act:()=>{S.flags.pastoralBonus=(S.flags.pastoralBonus||0)+0.08;recalcFX2();log('event','你留下了一脉香火。从此这方大千岁岁进贡, 如四季更迭。');}},
+    {label:'屠之',desc:'一次收割(大量法则)',act:c=>{const g=incomePerSec(2)*240+S.res[2]*0.08;gainRes(2,g);log('event','香火断绝的那一刻, 整座大千的法则结晶崩落如雪(+'+Fmt.num(g)+' 法则)。');}},
+    {label:'问它',desc:'"供奉几成?"(50%: 对方加码, 收益最高; 50%: 对方逃跑)',act:()=>{
+      if(Math.random()<0.5){const g=S.res[2]*0.14;gainRes(2,g);log('event','"十成!"它跪得更低了。贪婪者总有贪婪的理由(+'+Fmt.num(g)+' 法则)。');}
+      else{log('event','它趁你沉吟时炸开了界膜逃了。跑得了初一, 跑不了十五。');}}},
+  ]});
+regEvent({id:'dao_envoy',title:'天道使者',weight:5,once:1,fallbackIdx:1,
+  cond:()=>S.layer===2,
+  build:()=>({}),
+  text:()=>'中央天道的使者降临——不是来讨伐, 而是来谈判。\n\n"诸天有序, 万物有轨。你的吞噬已经扰动了一百二十条法则经纬。\n\n天道提议: 你退居深渊牧养, 天道许你正果。'
+    +'\n\n(使者身后, 隐约有亿万星轨在缓缓转动。那不是星图——是绞架。)',
+  choices:[
+    {label:'虚与委蛇',desc:'接受谈判(资源+12%, 90秒后见真章)',act:c=>{gainRes(2,S.res[2]*0.12);later('dao_envoy_after',90,{});log('event','你收下了天道的"正果"文书, 摆出洗心革面的姿态。深渊里, 魔军们憋着笑。');}},
+    {label:'撕票',desc:'吃了使者(法则+20%, 天道敌意+)',act:c=>{gainRes(2,S.res[2]*0.2);S.flags.daoHostile=true;log('war','使者的元神在你齿间碎裂。亿万星轨同时转向——天道看见你了。');}},
+    {label:'称臣',desc:'表面归顺(安全, 但法则产出-15%持续至下一境)',act:()=>{S.flags.daoTribute=true;log('event','你跪接了天道的册封。深渊的黑暗替你掩住了嘴角的讥诮。');}},
+  ]});
+regEvent({id:'dao_envoy_after',title:'天道验心',weight:0,silent:1,
+  build:()=>({}),onFire:()=>{
+    if(S.flags.daoTribute){log('event','天道的验心镜照了三天三夜, 最终写下:"恭顺"。它不知道, 深渊没有心。');}
+    else if(Math.random()<0.5){S.flags.daoHostile=true;log('war','验心镜照出了你的真容——天道震怒, 法则潮汐开始针对你。');}
+    else log('event','验心镜糊了。天道以为是自己年久失修, 没有深究。');},
+  choices:[{label:'-',act:()=>{}}]});
+/* —— 境3 混沌 —— */
+regEvent({id:'god_counterhunt',title:'神魔反猎',weight:6,fallbackIdx:1,
+  cond:()=>S.layer===3,
+  build:()=>({}),
+  text:()=>'你猎杀混沌神魔太久了——久到猎场易主。\n\n三千混沌神魔组成了"围猎同盟", 把你列为本纪元最大猎物。他们的獠牙, 比你的更老。',
+  choices:[
+    {label:'猎场对决',desc:'军团决战(胜: 巨额鸿蒙; 败: 损失15%资源)',act:()=>{
+      const pw=legionTotalPower()*2;const foe=30*Math.pow(S.devoured[3]+5,1.4);
+      if(pw>foe){const g=S.res[3]*0.25+incomePerSec(3)*200;gainRes(3,g);log('war','魔军在混沌中撕开了围猎同盟的中军, 三千神魔的血染红了半个鸿蒙(+'+Fmt.num(g)+' 鸿蒙)。');}
+      else{const loss=S.res[3]*0.15;S.res[3]-=loss;log('war','神魔的獠牙终究更老。你带着军团遁入混沌裂隙(-'+Fmt.num(loss)+' 鸿蒙)。');}}},
+    {label:'假死脱身',desc:'伪装成被猎杀(躲过围猎, 资源+5%)',act:()=>{gainRes(3,S.res[3]*0.05);log('event','你让一具分身在猎场"陨落", 尸骸还保持了微妙的痛苦表情。围猎同盟欢呼着分尸去了。');}},
+    {label:'策反',desc:'许诺共分鸿蒙(50%: 一支神魔倒戈, 军团+3; 50%: 被出卖)',act:()=>{
+      if(Math.random()<0.5){S.legion.count+=3;log('legion','三位混沌神魔倒戈入军。它们入伙的理由很纯粹:"跟着谁不是吃?"');}
+      else{const loss=S.res[3]*0.08;S.res[3]-=loss;log('war','谈判是陷阱。你杀了来使, 但损失了一部分囤积的鸿蒙。');}}},
+  ]});
+regEvent({id:'kin_meet',title:'同族相遇',weight:4,once:1,fallbackIdx:2,
+  cond:()=>S.layer===3,
+  build:()=>({}),
+  text:()=>'混沌深处, 你遇见了另一个"噬界者"。\n\n它也曾在某个位面不甘死去, 也曾把自己改造成黑暗, 也这样一层层吃了上来。\n\n它停下了。它说:"再往上, 就到门了。我到过门前。我不敢敲。"\n\n然后它开始吃自己——从尾巴开始, 一寸一寸。',
+  choices:[
+    {label:'等它吃完',desc:'静观(获得它的部分积累: 鸿蒙+15%)',act:()=>{gainRes(3,S.res[3]*0.15);log('event','它吃得很慢, 很平静, 像在整理一生。你安静地等完, 然后收下了它留下的积累。');}},
+    {label:'帮它',desc:'一口咬断(获得全部积累, 但本源震颤)',act:()=>{gainRes(3,S.res[3]*0.22);S.flags.kinAte=true;log('war','你帮它结束了挣扎。它的最后一眼没有怨恨——只有羡慕。你的本源深处, 有什么东西裂了一条缝。');}},
+    {label:'与它分食混沌',desc:'结伴而行(军团侵蚀力+15%)',act:()=>{S.legionPowPerm=(S.legionPowPerm||1)*1.15;recalcFX2();log('event','两个噬界者并肩游进混沌。它说:"到门前, 我们再分胜负。"你点了点头。深渊里难得有个说话的。');}},
+  ]});
+regEvent({id:'hongmeng_tide',title:'鸿蒙潮汐',weight:5,fallbackIdx:0,
+  cond:()=>S.layer===3,
+  build:()=>({}),
+  text:()=>'鸿蒙潮来了。\n\n未判的混沌如雪崩般涌来, 万物之始在虚空中翻涌——这是收获的盛宴, 也是神魔的狂欢。',
+  choices:[
+    {label:'全力汲取',desc:'大量鸿蒙入腹',act:()=>{const g=incomePerSec(3)*300+S.res[3]*0.1;gainRes(3,g);log('event','潮水灌进了你的每一道魔须(+'+Fmt.num(g)+' 鸿蒙)。');}},
+    {label:'囤积为薪',desc:'转化为叩门储备(叩门祭坛产出+20%永久)',act:()=>{S.flags.tideFuel=(S.flags.tideFuel||0)+0.2;recalcFX2();log('event','你把整场潮汐冻起来, 垒成薪堆——叩门那日, 火会烧得很旺。');}},
+  ]});
+
+/* ============ 13. CHAIN · 剧情链(每境一条主线) ============ */
+const ChainSystem={
+  tick(dt){
+    for(const cid in S.chainState){
+      const st=S.chainState[cid];
+      const def=CHAINS[cid];if(!def)continue;
+      const node=def.nodes[st.step];
+      if(!node)continue;
+      if(st.at&&S.t<st.at)continue;
+      if(node.cond&&!node.cond())continue;
+      /* 节点触发 */
+      st.step++;
+      st.at=0;
+      if(node.text)log('chain','【'+def.name+'】'+node.text);
+      if(node.ev)triggerEvent(node.ev,node.data||{});
+      if(node.after){node.after();}
+      const next=def.nodes[st.step];
+      if(next&&next.delay)st.at=S.t+next.delay;
+    }
+  },
+  start(cid){
+    if(S.chainState[cid])return;
+    const def=CHAINS[cid];if(!def)return;
+    if(def.cond&&!def.cond())return;
+    S.chainState[cid]={step:0,at:S.t+((def.nodes[0]&&def.nodes[0].delay)||0)};
+    log('chain','【卷宗开启】'+def.name);
+  }
+};
+const CHAINS={
+  c_cave:{name:'第一缕永生',cond:()=>S.layer===0,
+    nodes:[
+      {delay:3,text:'你吞下第一个位面时, 意识深处掠过一丝战栗——这是"活下去"的滋味。曾经你怕死怕到把自己变成黑暗。现在, 黑暗也要学会活着。',
+       after:()=>{}},
+      {delay:40,cond:()=>S.devoured[0]>=5,text:'万界之中, 已有零星位面察觉到"黑暗在进食"。有文明开始焚烧影子, 有天骄开始夜观深渊。',after:()=>{ChainSystem.start('c_cave2');}},
+      {delay:120,cond:()=>S.devoured[0]>=15,text:'深渊的更深处, 传来一声若有若无的低语:"吃吧, 吃吧。往上吃。"——声音的方向, 是"上方"。不是天, 是比天更高的地方。'},
+      {delay:180,cond:()=>S.devoured[0]>=25,ev:'cave_break_prep',text:'位面之壁在千里之外隐隐共振。你的本源开始自发地朝着"更高的维度"倾斜——染天之势, 将成未成。'},
+    ]},
+  c_cave2:{name:'焚影之火',
+    nodes:[
+      {delay:30,cond:()=>S.devoured[0]>=8,ev:'burning_shadow',text:'一位燃灯古佛式的存在, 在三千位面同时点起了"焚影之火"。'},
+    ]},
+  c_thou:{name:'万界同盟',cond:()=>S.layer===1,
+    nodes:[
+      {delay:5,text:'踏入千界境的那一刻, 你看见了千界之隙里的景象: 无数世界的碎片像岛屿一样漂在虚空中, 岛上有人在生火, 在修墙, 在建城。',},
+      {delay:60,cond:()=>S.devoured[1]>=4,ev:'alliance_form',text:'万界同盟的旗帜升起来了。'},
+      {delay:150,cond:()=>S.devoured[1]>=12,text:'同盟的镜点防线已经连成了网。每逢你吞噬, 镜面便记下一笔。联军的档案库里, 你的代号是:「深渊潮汐」。'},
+      {delay:240,cond:()=>S.devoured[1]>=20,text:'联军档案库里关于你的记载越来越厚:「它不吃完, 只吃到会再生的程度——不, 它是吃不完。它在长。」',},
+    ]},
+  c_law:{name:'牧者与屠夫',cond:()=>S.layer===2,
+    nodes:[
+      {delay:5,text:'法则境的天空是一张巨大的经纬网。你每吞一方大千, 网上就空一格。中央天道沉默着, 像一位看着账本亏空的管家。'},
+      {delay:70,cond:()=>S.devoured[2]>=4,ev:'dao_envoy',text:'天道的使者来了。'},
+      {delay:160,cond:()=>S.devoured[2]>=12,text:'你发现自己的法则里混进了"别人的丝线"——天道在你织道时偷偷搭了桥。拆, 还是留着当路标?'},
+      {delay:260,cond:()=>S.devoured[2]>=18,text:'帐册摊开: 牧养的千界岁贡渐丰, 屠灭的大千尸骨为薪。两条路都在延伸。你自己也不知道, 终点想当牧者还是屠夫。'},
+    ]},
+  c_chaos:{name:'彼岸低语',cond:()=>S.layer===3,
+    nodes:[
+      {delay:5,text:'混沌没有上下, 但你的本源始终朝着同一个方向倾斜——门的方向。混沌神魔绕着那扇门筑巢, 像蛾子绕着灯。'},
+      {delay:80,cond:()=>S.devoured[3]>=3,ev:'kin_meet',text:'你遇见了另一位噬界者。'},
+      {delay:180,cond:()=>S.devoured[3]>=10,text:'门后的低语越来越清晰。它叫的不是名字——你还没有名字。它叫的是:"回来。"',},
+      {delay:300,cond:()=>S.devoured[3]>=15,ev:'gate_reveal',text:'门, 显形了。'},
+    ]},
+};
+
+/* —— 剧情链专用事件 —— */
+regEvent({id:'burning_shadow',title:'焚影之火',weight:0,urgent:1,fallbackIdx:0,
+  build:()=>({}),
+  text:()=>'一位燃灯古佛式的老者, 盘坐于三千位面中央, 点起了一盏灯。\n\n灯火所照之处, 暗影皆燃。你的魔须成片成片地被烧断——这是诸天第一次组织起"有组织的反噬"。\n\n老者垂目:"黑者, 现身受诛。"',
+  choices:[
+    {label:'吹灯',desc:'军团围攻(胜: 大量寿元+军威大振)',act:()=>{
+      const pw=legionTotalPower()*1.3;const foe=15*Math.pow(S.devoured[0]+3,1.35);
+      if(pw>foe){const g=incomePerSec(0)*150+S.res[0]*0.1;gainRes(0,g);log('war','三千位面的灯火, 被一口吹灭(+'+Fmt.num(g)+' 寿元)。老者化灰前的最后一句话:"灯……还会亮。"');}
+      else{const loss=S.res[0]*0.08;S.res[0]-=loss;log('war','焚影之火烧断了你三分之一的魔须(-'+Fmt.num(loss)+' 寿元)。老者盘坐如山, 你选择绕行。');}}},
+    {label:'借火',desc:'把焚影之火炼进本源(转化效率永久+5%)',act:()=>{S.flags.treeConvert=(S.flags.treeConvert||0)+0.05;recalcFX2();log('event','你把那盏灯吞了。灯火在你腹中燃了七日, 烧尽了, 化作一味"炉"。消化效率永久+5%。');}},
+    {label:'灭佛不灭灯',desc:'保留灯火为"牧场灯塔"(牧场效率+10%)',act:()=>{S.flags.pastoralBonus=(S.flags.pastoralBonus||0)+0.1;recalcFX2();log('event','你灭了佛, 留了灯。灯照之处, 众生以为黑夜已尽——他们不知道, 灯油是你自己灌的。');}},
+  ]});
+regEvent({id:'cave_break_prep',title:'染天之势',weight:0,fallbackIdx:1,
+  build:()=>({}),
+  text:()=>'本源推演显示: 染天突破已具备雏形。\n\n染天不是逃跑, 是升格——位面之墙对你而言将薄如蝉翼, 千界之隙将向你敞开。\n\n你可以在突破前做最后一件事。',
+  choices:[
+    {label:'饱食一顿',desc:'突破前最后收割(当前寿元+10%)',act:()=>{gainRes(0,S.res[0]*0.1);log('event','你把周边的位面吃了个干净。远行的路, 要吃饱再走。');}},
+    {label:'留种',desc:'把部分积累炼成"道种"(突破所得道基+15%)',act:()=>{S.flags.seedBonus=(S.flags.seedBonus||0)+0.15;log('event','你把一缕本源封进道种, 埋进千界之隙的入口。发芽时, 便是你抵达时。');}},
+    {label:'即刻启程',desc:'什么都不带, 轻装突破',act:()=>{log('event','你什么都没带。深渊教会你的第一课: 胃, 才是最大的行李。');}},
+  ]});
+regEvent({id:'gate_reveal',title:'彼岸之门',weight:0,urgent:1,fallbackIdx:1,
+  build:()=>({}),
+  text:()=>'它就在那里。\n\n一扇门。没有门框, 没有墙, 就那么立在混沌中央, 像立了亿万年。\n\n门缝里渗出的不是光——是"之前"。是时间还没有开始的地方的味道。\n\n门后传来低语, 温柔得让你本源震颤:\n\n"回来。这里没有饥饿。"',
+  choices:[
+    {label:'记下位置',desc:'继续积蓄, 择日叩门',act:()=>{S.flags.gateSeen=true;log('event','你记下了门的位置。低语没有停, 但你也没有回头。饿了亿万年, 不会差这一时。');}},
+    {label:'问一句',desc:'"你是谁?"(得到答案的碎片)',act:()=>{S.flags.gateSeen=true;S.flags.gateQ=true;log('event','门后静了很久, 然后传来第二句:"我是第一个饿的。"——第一个饿的。那第二个呢?第三个呢?你, 又是第几个?');}},
+    {label:'现在就敲',desc:'不等了(需满足叩门条件方可真正突破)',act:()=>{S.flags.gateSeen=true;if(S.breakAvail){log('break','叩门祭坛已备, 薪堆已燃——时机已至!');}else log('event','你抬手, 又放下。薪柴还不够。门后的低语笑了一声, 温柔依旧:"不急。"');}},
+  ]});
+
+/* ============ 14. ENDING · 终局 ============ */
+const ENDINGS={
+  win_spring:{t:'结局 · 化门为春',tone:'green',ps:[
+    '你没有吞掉门。你把亿万年吞下的一切, 连同你自己的饥饿, 一并灌进了门缝。',
+    '门开了。涌出来的不是"之前"——是"以后"。',
+    '新的诸天万界从门后涌出, 带着你的温度。它们会生长, 会争斗, 会诞生无数不甘死去的东西。',
+    '而你的意识散在每一个新世界的晨雾里。深渊从此有了春天。']},
+  win_shepherd:{t:'结局 · 牧守彼岸',tone:'gold',ps:[
+    '你推开了门, 却没有进去。',
+    '你把门改成了圈栏——彼岸的"之前"太肥了, 肥到值得牧养亿万年。',
+    '从此, 诸天之内, 你是深渊; 诸天之外, 你是牧者。两侧的文明都在你的草场上繁衍、衰老、进贡。',
+    '有人问牧者叫什么名字。诸天说:"它没有名字。它只是第一个饿的。"']},
+  win_devour:{t:'结局 · 吞门而终',tone:'purple',ps:[
+    '你吃了门。',
+    '门后没有另一个世界, 只有"最初的饥饿"——你终于尝到了自己的味道。',
+    '原来第一个饿的, 从来没有等谁回来。它只是在等一个够大的胃, 来结束这场亿万年的独自进餐。',
+    '两个饥饿合而为一, 坍缩成一枚新的奇点。新的诸天万界, 将从你的尸骸上睁开眼睛——它们会饿, 它们会吃, 它们终将走到门前。']},
+  lose_gate:{t:'结局 · 为门所吞',tone:'red',ps:[
+    '你敲了门。门开了。',
+    '涌出的"之前"把你冲回了一切开始的地方——你重新成为那个怕死的大能, 在寿元将尽的长夜里, 做了一个长长的梦。',
+    '梦里你一直在吃, 从位面吃到混沌。醒来时, 枕上有口水, 窗外有黎明。',
+    '——深渊记得每一个梦。总有一天, 会有下一个不甘死去的东西, 把这个梦再做一遍。']},
+};
+function ending(id){
+  if(S.over)return;
+  S.over=true;S.endingId=id;
+  log('war','【终局】'+ENDINGS[id].t);
+  UI.showEnding(id);
+  Save.save();
+}
+function gateMine(){return legionTotalPower()*2+Math.pow(Math.max(1,S.daohen),2.3)*46+Math.pow(Math.max(1,S.totalEarned[3]),0.3)*40;}
+function finalFoePower(){return 2.2e6+Math.pow(Math.max(1,S.totalEarned[3]),0.3)*30;}
+function resolveGate(choice){
+  const mine=gateMine();
+  const foe=finalFoePower();
+  log('war','【叩门】我方之势 '+Fmt.num(mine)+' VS 门后之影 '+Fmt.num(foe));
+  if(mine>=foe){
+    ending(choice==='eat'?'win_devour':choice==='spring'?'win_spring':'win_shepherd');
+  }else{
+    ending('lose_gate');
+  }
+}
+
+/* ============ 15. INPUT · 输入分发 ============ */
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-act]');
+  if(!t||t.disabled)return;
+  const act=t.dataset.act,id=t.dataset.id;
+  if(S.over&&act!=='restart')return;
+  switch(act){
+    case 'tab':S.ui.tab=id;UI.dirty.add(id);UI.dirty.add('nav');UI.render();break;
+    case 'maw':clickMaw();break;
+    case 'buyB':{const L=S.layer,b=bDefs(L).find(x=>x.id===id);if(!b)break;
+      const c=bCost(L,b);
+      if(spendRes(L,c)){S.buildings[id]=(S.buildings[id]||0)+1;UI.dirty.add('home');}
+      break;}
+    case 'buyB10':{const L=S.layer,b=bDefs(L).find(x=>x.id===id);if(!b)break;
+      let bought=0;
+      for(let i=0;i<10;i++){const c=bCost(L,b,bought);if(S.res[L]>=c){S.res[L]-=c;bought++;}}
+      if(bought){S.buildings[id]=(S.buildings[id]||0)+bought;UI.dirty.add('home');log('sys','购入「'+b.name+'」×'+bought+'。');}
+      break;}
+    case 'legionBuy':buyLegion();break;
+    case 'legion10':{let bought=0;for(let i=0;i<10;i++){const c=legionCost();if(S.res[S.layer]>=c){S.res[S.layer]-=c;S.legion.count++;bought++;}}
+      if(bought){log('legion','一口气炼了 '+bought+' 支魔军。深渊的产能都跟不上你的胃口。');UI.dirty.add('legion');UI.dirty.add('home');}break;}
+    case 'absorb':absorbTarget(id);break;
+    case 'buyTech':buyTech(id);break;
+    case 'doBreak':doBreak();break;
+    case 'openEvent':{const it=S.pending.find(x=>x.uid===id);if(it){it.shown=true;UI.openEventModal(it);}break;}
+    case 'choose':chooseEvent(t.dataset.uid,parseInt(t.dataset.idx,10));break;
+    case 'ritualDone':UI.closeRitual();break;
+    case 'gateChoose':{S.flags.gateChoicePending=false;resolveGate(id);break;}
+    case 'endingPick':resolveGate(id);break;
+    case 'save':Save.save();log('sys','本源状态已烙入虚空(存档)。');break;
+    case 'help':showStaticModal(
+      '<div class="m-title">玩法指引 · 叠盒纪</div><div class="m-text">'+
+      '【叠盒】你是吞噬诸天的黑暗意志。游戏分四境叠盒: 洞天境吃位面 → 千界境吃千界 → 法则境织法则 → 混沌境猎神魔。\n\n'+
+      '【积累】每境内: 点击「深渊之口」吞噬(点击永远有收益) → 购买建筑挂机 → 炼制军团自动侵蚀 → 参悟大道科技。\n\n'+
+      '【爆炸】达到突破条件(主页会亮起「染天」等大按钮)后点击突破: 当前境折叠为牧场(永久挂机产出新境资源), 获得道痕(全局产出+2%/痕), 踏入新一境。\n\n'+
+      '【牧场】旧境不会消失——它变成你的地基, 永远为你产出。叠界图会展示你叠起来的每一层。\n\n'+
+      '【军团】军团是聚合体, 自动侵蚀诸天页的猎物, 无需逐个管理。「亲自吞噬」是爆发手段(60秒冷却)。\n\n'+
+      '【卷宗】每境有一条主线剧情链自动推进, 关键节点需要你抉择。随机事件超时会自动保守处置。\n\n'+
+      '【终局】混沌境集齐叩门之钥后, 面对彼岸之门——多结局。\n\n'+
+      '【离线】关闭页面后牧场与建筑继续产出(2小时内100%, 8小时内60%, 上限24小时)。'+
+      '</div><div class="choices"><button class="choice" data-act="closeModal"><b>明白了</b></button></div>');break;
+    case 'closeModal':Modal.close();break;
+    case 'reset':if(confirm('确定重置?整个叠盒将清空, 黑暗将重新开始。'))Save.reset();break;
+    case 'restart':Save.reset();break;
+    case 'offlineOk':{S.offlineClaim=null;Modal.close();break;}
+    case 'beginGame':S.started=true;Modal.close();
+      log('sys','黑暗意志在深渊中睁开了眼睛。吃, 或者死。');
+      log('sys','提示: 点击「深渊之口」开始第一口, 然后买下「界膜魔须」让黑暗自己蔓延。');
+      ChainSystem.start('c_cave');
+      break;
+  }
+});
+function showStaticModal(html){Modal.show(html);}
+function bCost(L,b,extra){
+  const n=(S.buildings[b.id]||0)+(extra||0);
+  return Math.round(b.cost*Math.pow(1.15,n));
+}
+function recalcFX2(){
+  recalcFX();
+  /* flags 加成在这里并入 */
+}
+/* flags 持久加成并入 FX 的简易通道 */
+const _recalcFX=recalcFX;
+recalcFX=function(){
+  _recalcFX();
+  if(S.flags.treeConvert)FX.convert*=1+S.flags.treeConvert;
+  if(S.flags.pastoralBonus)FX.convert*=1+S.flags.pastoralBonus;
+  if(S.flags.seedBonus)FX.breakBoost*=1+S.flags.seedBonus;
+  if(S.flags.tideFuel)FX.convert*=1+S.flags.tideFuel;
+  if(S.legionPowPerm)FX.legionPow*=S.legionPowPerm;
+};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)Save.save();});
+window.addEventListener('beforeunload',()=>Save.save());
+window.addEventListener('error',e=>{try{log('sys','(程序异常: '+(e.message||'unknown')+')');}catch(_){}});
+/* ============ 16. UI ============ */
+const UI={
+  dirty:new Set(['all']),
+  hb:0,
+  el:{},
+  NAV:[
+    {id:'home',  nm:'◈ 本源',  cond:()=>true},
+    {id:'planes',nm:'◍ 诸天',  cond:()=>true},
+    {id:'legion',nm:'♰ 军团',  cond:()=>true},
+    {id:'tech',  nm:'⚙ 大道',  cond:()=>true},
+    {id:'events',nm:'✦ 卷宗',  cond:()=>true},
+    {id:'log',   nm:'▤ 纪事',  cond:()=>true},
+  ],
+  init(){
+    ['resbar','realmTag','nav','content','loglist','sigil'].forEach(id=>this.el[id]=document.getElementById(id));
+    this.renderNav();this.render();
+  },
+  frame(dtms){
+    this.fast();
+    this.hb+=dtms;
+    if(this.hb>500){this.hb=0;
+      const tab=S.ui.tab;
+      if(tab==='home'||tab==='planes'||tab==='legion'||tab==='tech')this.dirty.add(tab);
+      else if(tab==='log')this.dirty.add('logfull');
+    }
+    if(this.dirty.size)this.render();
+  },
+  /* 顶栏快速刷新 */
+  fast(){
+    const L=S.layer,Ld=curLayer();
+    const inc=incomePerSec();
+    let h='';
+    /* 显示当前资源+下一境资源预览 */
+    h+='<div class="res"><label>'+Ld.resName+'</label><b class="v gold">'+Fmt.num(S.res[L])+'</b><span class="r">+'+Fmt.num(inc)+'/s</span></div>';
+    h+='<div class="res"><label>吞噬</label><b class="v">'+Fmt.num(S.devoured[L])+'</b><span style="color:var(--dim2);font-size:10px">本境</span></div>';
+    if(S.daohen>0)h+='<div class="res"><label>道痕</label><b class="v" style="color:var(--purple)">+'+S.daohen+'%</b></div>';
+    const totalT=S.totalEarned.reduce((a,b)=>a+b,0);
+    h+='<div class="res"><label>总积累</label><b class="v">'+Fmt.num(totalT)+'</b></div>';
+    this.el.resbar.innerHTML=h;
+    this.el.realmTag.textContent=curLayer().name+' · '+curLayer().sub;
+    const urg=S.pending.filter(x=>x.urgent).length;
+    const badge=document.getElementById('evBadge');
+  },
+  /* 导航 */
+  renderNav(){
+    let h='';
+    for(const n of this.NAV){
+      const cnt=n.id==='events'&&S.pending.length?'<span class="cnt">'+S.pending.length+'</span>':'';
+      h+='<div class="tabbtn'+(S.ui.tab===n.id?' active':'')+'" data-act="tab" data-id="'+n.id+'">'+n.nm+cnt+'</div>';
+    }
+    this.el.nav.innerHTML=h;
+  },
+  render(){
+    const tab=S.ui.tab;
+    if(this.dirty.has('all')){
+      this.dirty.delete('all');
+      this.renderNav();this.renderLog();
+      if(tab==='home')this.renderHome();
+      else if(tab==='planes')this.renderPlanes();
+      else if(tab==='legion')this.renderLegion();
+      else if(tab==='tech')this.renderTech();
+      else if(tab==='events')this.renderEvents();
+      else if(tab==='log')this.renderLogFull();
+      this.dirty.clear();return;
+    }
+    if(this.dirty.has('log')){this.dirty.delete('log');this.renderLog();}
+    if(this.dirty.has('nav')){this.dirty.delete('nav');this.renderNav();}
+    if(tab==='home'&&this.dirty.has('home')){this.dirty.delete('home');this.renderHome();}
+    else if(tab==='planes'&&this.dirty.has('planes')){this.dirty.delete('planes');this.renderPlanes();}
+    else if(tab==='legion'&&this.dirty.has('legion')){this.dirty.delete('legion');this.renderLegion();}
+    else if(tab==='tech'&&this.dirty.has('tech')){this.dirty.delete('tech');this.renderTech();}
+    else if(tab==='events'&&this.dirty.has('events')){this.dirty.delete('events');this.renderEvents();}
+    else if(tab==='log'&&this.dirty.has('logfull')){this.dirty.delete('logfull');this.renderLogFull();}
+    for(const k of ['home','planes','legion','tech','events','logfull'])this.dirty.delete(k);
+  },
+  /* ---- 本源主页 ---- */
+  renderHome(){
+    const L=S.layer,Ld=curLayer();
+    const stack=this.renderStack();
+    const maw=this.renderMaw();
+    const big=this.renderBigNum();
+    const ranch=this.renderRanch();
+    const breakBtn=this.renderBreakBtn();
+    const market=this.renderMarket();
+    const chainHint=this.renderChainHint();
+    this.el.content.innerHTML=
+      '<div id="homeLayout"><div>'+stack+'</div>'+
+      '<div>'+chainHint+breakBtn+maw+big+ranch+market+'</div></div>';
+  },
+  renderStack(){
+    let h='<div id="stackMap"><div class="sm-h">叠 界 图</div>';
+    /* 从上到下: 终局→混沌→法则→千界→洞天 */
+    for(let i=LAYERS.length-1;i>=0;i--){
+      const Ld=LAYERS[i];
+      const folded=S.folded.some(f=>f.layer===i);
+      const cur=i===S.layer;
+      const locked=i>S.layer;
+      let st='';
+      if(folded)st='牧场 · 产 '+Fmt.num(S.folded.reduce((a,f)=>f.layer===i?a+f.ranchRate:a,0))+'/'+ (i+1<LAYERS.length?LAYERS[i+1].resName:'—')+' 每秒';
+      else if(cur)st='当前 · 吞噬 '+Fmt.num(S.devoured[i]);
+      else if(locked)st='未至';
+      h+='<div class="stackbox '+(folded?'folded':cur?'current':locked?'locked':'')+'"><div class="nm">'+Ld.name+'</div><div class="st">'+Ld.sub+' · '+st+'</div></div>';
+    }
+    h+='<div class="stackbox '+(S.flags.gateOpen?'current':'locked')+'"><div class="nm">彼 岸</div><div class="st">'+(S.flags.gateOpen?'门已显形 · 道痕'+S.daohen:'门后之物')+'</div></div>';
+    return h+'</div>';
+  },
+  renderMaw(){
+    const gain=mawYield();
+    return '<div id="maw">'+
+      '<button id="mawBtn" data-act="maw"><span class="ring"></span><span class="inner"><span class="txt">深 渊<br>之 口</span></span></button>'+
+      '<div id="mawYield">一口 ≈ '+Fmt.num(gain)+' '+curRes()+'</div>'+
+      '<div id="mawCount">本境已吞 '+Fmt.num(S.devoured[S.layer])+' · 军团 '+S.legion.count+' 支</div>'+
+      '</div>';
+  },
+  renderBigNum(){
+    const Ld=curLayer();
+    const d=LAYERS[S.layer].breakNeed;
+    const stockPct=S.breakAvail?100:clamp(S.res[S.layer]/d.stock*100,0,99);
+    const devPct=S.breakAvail?100:clamp(S.devoured[S.layer]/d.devour*100,0,99);
+    let h='<div id="bigNum"><span class="v">'+Fmt.num(S.res[S.layer])+'</span><span class="u">'+Ld.resName+'('+Ld.resUnit+')</span></div>';
+    h+='<div style="max-width:420px;margin:0 auto 8px"><div style="display:flex;align-items:center;gap:8px"><span class="tip" style="width:52px">积累</span><div class="bar thin"><div class="fill" style="width:'+stockPct.toFixed(1)+'%"></div></div><span class="tip">'+Math.floor(stockPct)+'%</span></div>'+
+      '<div style="display:flex;align-items:center;gap:8px;margin-top:4px"><span class="tip" style="width:52px">吞噬</span><div class="bar thin"><div class="fill" style="width:'+devPct.toFixed(1)+'%;background:linear-gradient(90deg,#2b6a48,var(--green))"></div></div><span class="tip">'+Math.floor(devPct)+'%</span></div></div>';
+    return h;
+  },
+  renderBreakBtn(){
+    if(!S.breakAvail)return '';
+    const t=LAYERS[S.layer].breakTitle;
+    return '<div class="panel" style="border-color:var(--gold);text-align:center;background:linear-gradient(180deg,#1c1810,#12141f)">'+
+      '<h3 style="color:var(--gold)">突破之势已成</h3>'+
+      '<button class="btn gold big" data-act="doBreak" style="letter-spacing:6px">发 动 「 '+t+' 」</button>'+
+      '<div class="tip" style="margin-top:8px">'+LAYERS[S.layer].name+'将折叠为牧场 · 道痕永久增益 · 踏入'+(LAYERS[S.layer+1]?LAYERS[S.layer+1].name:'彼岸')+'</div></div>';
+  },
+  renderRanch(){
+    if(!S.folded.length)return '';
+    let h='<div class="panel"><h3>牧场总览 <small>旧境折叠后仍在为你产出</small></h3>';
+    for(const f of S.folded){
+      const Ld=LAYERS[f.layer];
+      const inflow=f.ranchRate*(LAYERS[f.layer].r2lRate||0)*Math.pow(3.2,Math.max(0,S.layer-f.layer-1))*dhMult();
+      h+='<div class="ranchrow"><span class="nm">'+Ld.name+'牧场</span><span class="val">'+Fmt.num(f.ranchRate)+' '+Ld.resName+'/s → '+Fmt.num(inflow)+' '+curRes()+'/s</span></div>';
+    }
+    return h+'</div>';
+  },
+  renderMarket(){
+    const L=S.layer;
+    const defs=bDefs(L);
+    const Ld=curLayer();
+    let h='<div class="panel"><h3>深渊市场 <small>以'+Ld.resName+'购置吞噬产业 · 成本随存量×1.15</small></h3>';
+    for(const b of defs){
+      const own=S.buildings[b.id]||0;
+      const c1=bCost(L,b),c10=bCost(L,b,10);
+      const can=S.res[L]>=c1;
+      const rate=b.each*FX.resMult[L]*FX.convert*dhMult();
+      h+='<div class="brow'+(can?'':' cant')+'" data-act="buyB" data-id="'+b.id+'">'+
+        '<div class="nm"><b>'+b.name+'</b><span class="own">×'+own+'</span><span class="d">'+b.d+'</span></div>'+
+        '<div class="each">+'+Fmt.num(rate)+'/'+(Ld.resUnit===''?'s':'s')+'</div>'+
+        '<div style="text-align:right"><button class="btn'+(can?' primary':'')+'" data-act="buyB" data-id="'+b.id+'"'+(can?'':' disabled')+'>'+Fmt.num(c1)+'</button>'+
+        '<button class="btn" data-act="buyB10" data-id="'+b.id+'"'+(S.res[L]>=c10?'':' disabled')+' style="margin-left:5px;font-size:11px">×10 '+Fmt.num(c10)+'</button></div>'+
+        '</div>';
+    }
+    return h+'</div>';
+  },
+  renderChainHint(){
+    let h='';
+    for(const cid in S.chainState){
+      const def=CHAINS[cid];if(!def)continue;
+      const st=S.chainState[cid];
+      const node=def.nodes[st.step];
+      if(node&&node.delay)h='<div class="panel" style="border-left:3px solid var(--orange)"><h3 style="color:var(--orange)">卷宗 · '+def.name+'</h3><div class="tip">线索正在深渊中汇集……( '+st.step+' / '+def.nodes.length+' 篇已记入卷宗)</div></div>';
+    }
+    return h;
+  },
+  /* ---- 诸天(目标页) ---- */
+  renderPlanes(){
+    const L=S.layer,Ld=curLayer();
+    const arr=S.freeTargets[L]||[];
+    const defs=TARGET_DEFS[LAYERS[L].id];
+    let h='<div class="panel"><h3>'+Ld.name+' · 诸天图谱 <small>军团自动侵蚀 · 「亲自吞噬」立即得手(冷却'+Math.ceil(S.absorbCd)+'s)</small></h3>';
+    h+='<div class="tip">军团侵蚀力: '+Fmt.num(S.legion.count*legionPowEach())+'/s · '+Ld.resName+'产出 '+Fmt.num(incomePerSec())+'/s</div></div>';
+    if(!arr.length)h+='<div class="panel tip">虚空一片寂静——新的猎物正在界膜外浮现。</div>';
+    for(const t of arr){
+      const pct=clamp(t.prog/t.resistance*100,0,100);
+      const sizeB={small:'b-small',medium:'b-medium',large:'b-large'}[t.size];
+      const eta=t.resistance-Math.max(t.prog,0);
+      const etaT=S.legion.count>0?Fmt.time(eta/(S.legion.count*legionPowEach())):'—';
+      h+='<div class="prow"><div class="nm"><b>'+t.name+'</b> <span class="badge '+sizeB+'">'+defs.find(d=>d.size===t.size).name+'</span>'+
+        (t.civ?'<span class="badge b-civ">'+CIVS[t.civ].name+'</span>':'')+'</div>'+
+        '<div class="res">≈'+Fmt.num(t.value)+' '+Ld.resName+' · 抗性'+Fmt.num(t.resistance)+'</div>'+
+        '<div class="prog"><div class="bar"><div class="fill" style="width:'+pct.toFixed(1)+'%"></div></div><span class="pct">'+Math.floor(pct)+'%</span></div>'+
+        '<div class="ops"><span class="tip" style="margin-right:6px">军团还需 '+etaT+'</span>'+
+        '<button class="btn primary" data-act="absorb" data-id="'+t.id+'"'+(S.absorbCd>0?' disabled':'')+'>'+(S.absorbCd>0?'冷却'+Math.ceil(S.absorbCd)+'s':'亲自吞噬')+'</button></div></div>';
+    }
+    this.el.content.innerHTML=h;
+  },
+  /* ---- 军团 ---- */
+  renderLegion(){
+    const L=S.layer,Ld=curLayer();
+    const c=legionCost();
+    const pw=legionTotalPower();
+    let h='<div class="panel"><h3>黑暗军团 <small>聚合体 · 自动侵蚀诸天猎物</small></h3>'+
+      '<div class="generalist">'+
+      '<div class="gl"><label>军团数量</label><b>'+S.legion.count+'</b></div>'+
+      '<div class="gl"><label>总战力</label><b>'+Fmt.num(pw)+'</b></div>'+
+      '<div class="gl"><label>侵蚀力</label><b>'+Fmt.num(S.legion.count*legionPowEach())+'/s</b></div>'+
+      '<div class="gl"><label>军团代级</label><b>第'+(S.legion.tier+1)+'代</b></div>'+
+      '</div>'+
+      '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" data-act="legionBuy"'+(S.res[L]>=c?'':' disabled')+'>炼制魔军('+Fmt.num(c)+' '+Ld.resName+')</button>'+
+      '<button class="btn" data-act="legion10"'+(S.res[L]>=c?'':' disabled')+'>连炼×10</button></div>'+
+      '<hr class="sep"><div class="tip">军团会自动啃食「诸天」页的全部猎物, 并代管大多数事件——只有它们摆不平的麻烦, 才会送进你的卷宗。每次突破, 军团升入新一代, 战力倍增。</div></div>';
+    /* 魔将录(剧情化身, 静态展示) */
+    h+='<div class="panel"><h3>魔将录 <small>随剧情涌现的具名化身</small></h3>';
+    const generals=this.generalsList();
+    if(!generals.length)h+='<div class="tip">尚无魔将——它们会随剧情涌现。</div>';
+    for(const g of generals)h+='<div class="ranchrow"><span class="nm" style="color:var(--cyan)">'+g.nm+'</span><span class="val">'+g.d+'</span></div>';
+    h+='</div>';
+    this.el.content.innerHTML=h;
+  },
+  generalsList(){
+    const g=[];
+    if(S.devoured[0]>=1)g.push({nm:'魔将·烬七',d:'第一位从深渊阴影里自凝成形的魔将。喜欢数自己吃掉了几个位面。'});
+    if(S.devoured[0]>=10||S.layer>=1)g.push({nm:'系统宿主·叶良辰',d:'穿越者系统的第一位满级宿主。至今以为"系统"是金手指, 不知道那是你的触手。'});
+    if(S.layer>=1)g.push({nm:'律贼·老卡',d:'从万界同盟叛逃的气运大盗。入伙仪式是偷走了你一缕魔念——你到现在没要回来。'});
+    if(S.layer>=2)g.push({nm:'织法者·薇拉',d:'前奥术女皇。被吞噬后在你的法则里学会了织道, 现在是你的首席织女。'});
+    if(S.layer>=3)g.push({nm:'混沌魔女·姒',d:'从猎场倒戈的神魔。她说跟着你"饭量大"。'});
+    if(S.flags.kinAte)g.push({nm:'无名同族',d:'那位走到门前又吃掉自己的噬界者。它的积累在你腹中, 它的胆怯在你梦里。'});
+    return g;
+  },
+  /* ---- 大道(科技) ---- */
+  renderTech(){
+    const L=S.layer,Ld=curLayer();
+    let h='<div class="panel"><h3>大道演化 <small>以'+Ld.resName+'参悟吞噬之道</small></h3><div class="tip">已参悟 '+Object.keys(S.techs).length+'/'+TECHS.length+' · 全局转化 ×'+FX.convert.toFixed(2)+' · 吞噬倍率 ×'+FX.clickMult.toFixed(2)+' · 军团倍率 ×'+FX.legionPow.toFixed(2)+'</div></div>';
+    for(let vol=0;vol<4;vol++){
+      const volName=['洞天卷','千界卷','法则卷','混沌卷'][vol];
+      const locked=vol>L;
+      h+='<div class="volh">'+volName+(locked?' <span class="tip">(需先突破至该境)</span>':'')+'</div>';
+      for(const t of TECHS){
+        if((t.vol||0)!==vol)continue;
+        const done=!!S.techs[t.id];
+        const reqOk=t.req.every(r=>S.techs[r]);
+        const afford=S.res[L]>=techCost(t);
+        const cls=done?'done':(reqOk&&!locked?'':'lock');
+        h+='<div class="tcard '+cls+'"><div class="t"><span>'+t.name+'</span><span class="cost">'+(done?'已参悟':Fmt.num(techCost(t))+' '+LAYERS[t.vol].resName)+'</span></div>'+
+          '<div class="d">'+t.d+'</div>'+
+          (done?'':reqOk&&!locked?'<button class="btn primary" data-act="buyTech" data-id="'+t.id+'"'+(afford?'':' disabled')+'>参悟</button>'
+            :'<div class="rq">前置: '+(t.req.map(r=>(TECHS.find(x=>x.id===r)||{}).name||r).join('、')||'—')+(locked?' · 需进入该境':'')+'</div>')+'</div>';
+      }
+    }
+    this.el.content.innerHTML=h;
+  },
+  /* ---- 卷宗 ---- */
+  renderEvents(){
+    let h='<div class="panel"><h3>待决事件 <small>超时将自动保守处置</small></h3>';
+    if(!S.pending.length)h+='<div class="tip">卷宗空空。军团们把琐事都摆平了——或者, 风暴还在酝酿。</div>';
+    for(const it of S.pending){
+      h+='<div class="evcard'+(it.urgent?' urgent':'')+'"><div class="t">'+(it.urgent?'【急报】':'')+it.title+'</div>'+
+        '<div class="cd">距自动处置: '+Math.max(0,Math.ceil(it.deadline-S.t))+'秒</div>'+
+        '<button class="btn primary" data-act="openEvent" data-id="'+it.uid+'" style="margin-top:6px">亲自处置</button></div>';
+    }
+    h+='</div><div class="panel"><h3>主线卷宗</h3>';
+    let any=false;
+    for(const cid in S.chainState){
+      const def=CHAINS[cid];if(!def)continue;any=true;
+      const st=S.chainState[cid];
+      h+='<div class="chaincard"><div class="t">'+def.name+'</div>';
+      def.nodes.forEach((n,i)=>{
+        const cls=i<st.step?'done':i===st.step?'cur':'lock';
+        h+='<div class="node '+cls+'">'+(n.text||'……')+'</div>';
+      });
+      h+='</div>';
+    }
+    if(!any)h+='<div class="tip">主线尚未展开。</div>';
+    h+='</div><div class="panel"><h3>已决事件</h3>';
+    if(!S.evHistory.length)h+='<div class="tip">尚无记录。</div>';
+    for(const e of S.evHistory.slice(0,15))
+      h+='<div class="hist">'+Fmt.time(e.t)+' · <b>'+e.title+'</b> → '+e.choice+(e.timeout?' <span style="color:var(--red)">(超时自动)</span>':'')+'</div>';
+    this.el.content.innerHTML=h+'</div>';
+  },
+  /* ---- 日志 ---- */
+  renderLog(){
+    const n=this.el.loglist;
+    n.innerHTML=S.log.slice(-40).map(l=>'<div class="logline c-'+l.cat+'"><span class="lt">'+Fmt.time(l.t)+'</span>'+l.msg+'</div>').join('');
+    n.scrollTop=n.scrollHeight;
+  },
+  renderLogFull(){
+    this.el.content.innerHTML='<div class="panel"><h3>天道纪事</h3>'+S.log.slice().reverse().map(l=>'<div class="logline c-'+l.cat+'"><span class="lt">'+Fmt.time(l.t)+'</span>'+l.msg+'</div>').join('')+'</div>';
+  },
+  /* ---- 飘字 ---- */
+  floatMaw(gain){
+    const btn=document.getElementById('mawBtn');
+    if(!btn)return;
+    const r=btn.getBoundingClientRect();
+    const f=document.createElement('div');
+    f.textContent='+'+Fmt.num(gain);
+    f.style.cssText='position:fixed;font:600 15px "Noto Serif SC",serif;color:var(--gold);pointer-events:none;z-index:60;left:'+(r.left+r.width/2-20+rnd(-30,30))+'px;top:'+(r.top+10)+'px;animation:rise 1.1s ease-out forwards;animation-name:floatUp';
+    document.body.appendChild(f);
+    setTimeout(()=>f.remove(),1200);
+  },
+  /* ---- 弹窗 ---- */
+  checkUrgent(){
+    if(S.over)return;
+    if(!$('#overlay').classList.contains('hidden'))return;
+    if(!$('#ritual').classList.contains('hidden'))return;
+    const it=S.pending.find(x=>x.urgent&&!x.shown);
+    if(it){it.shown=true;this.openEventModal(it);}
+  },
+  openEventModal(it){
+    Modal.cur=it.uid;
+    Modal.show('<div class="m-title'+(it.urgent?' urgent':'')+'">'+(it.urgent?'【急报】':'')+it.title+'</div>'+
+      '<div class="m-text">'+it.text+'</div><div class="choices">'+
+      it.choices.map((c,i)=>'<button class="choice" data-act="choose" data-uid="'+it.uid+'" data-idx="'+i+'"'+(c.ok?'':' disabled')+'><b>'+c.label+'</b>'+(c.desc?'<span>'+c.desc+'</span>':'')+'</button>').join('')+'</div>');
+  },
+  /* ---- 突破仪式 ---- */
+  showRitual(daohenGain,nextRes){
+    const Ld=curLayer();
+    const prev=LAYERS[S.layer-1];
+    spawnParticles(40);
+    $('#ritual').innerHTML='<div class="rit-inner">'+
+      '<div class="rit-vert"><span>'+prev.breakTitle.replace(/ /g,'').split('').join('</span><span>')+'</span></div>'+
+      '<div class="rit-text">'+this.ritualText(prev)+'</div>'+
+      '<div class="rit-gain">'+
+      '<div><label>道痕(全局产出)</label><b>+'+daohenGain+'%</b></div>'+
+      (S.layer<LAYERS.length?'<div><label>'+Ld.resName+'启程资粮</label><b>'+Fmt.num(nextRes)+'</b></div>':'')+
+      '<div><label>牧场(永久产出)</label><b>'+prev.name+'已折叠</b></div>'+
+      '</div>'+
+      '<button class="btn gold big" data-act="ritualDone">踏 入 '+Ld.name+'</button>'+
+      '</div>';
+    $('#ritual').classList.remove('hidden');
+  },
+  ritualText(prev){
+    const texts={
+      '染 天':'位面之墙在你面前薄如蝉翼。\n\n你把'+prev.name+'的一切——每一根魔须、每一座磨盘、每一支魔军——折叠成一枚倒悬的种子, 埋进千界之隙的入口。\n\n种子落下时, 你听见了万界同盟惊疑的骚动: 他们的档案里, 「深渊潮汐」的威胁等级刚刚上调了一级。\n\n而你已经在更高的地方, 张开了新的口。',
+      '道 化':'千界在磨盘上化作齑粉, 齑粉里浮出法则的纹路。\n\n你伸手拈起一缕——中央天道的经纬网上, 从此多了一根不受管束的丝线。天道的账房里有人惊叫:"账平不了了!"\n\n你笑了。深渊的账, 从来不用平衡。',
+      '超 脱':'天道织躯的最后一段经线归位。你低头看自己——亿万法则编织的躯体里, 心跳的位置是一扇门的形状。\n\n你跃出了诸天的经纬网。网外是混沌, 混沌没有上下, 但你认得方向。\n\n门后的低语, 已经等了你亿万年。',
+      '叩 门':'薪堆燃起, 祭坛成形, 你的每一寸本源都在推演同一件事:\n\n门后是"之前"。是万物尚未出生、饥饿尚未命名的时刻。\n\n第一个饿的东西在门后等你。它说那里没有饥饿——可它是怎么知道饥饿的呢?',
+    };
+    return texts[prev.breakTitle]||'突破完成。';
+  },
+  closeRitual(){$('#ritual').classList.add('hidden');this.dirty.add('all');UI.checkUrgent();},
+  /* ---- 终局抉择(叩门) ---- */
+  showGateChoice(daohenGain){
+    const mine=gateMine(),foe=finalFoePower();
+    const ok=mine>=foe;
+    const pct=clamp(mine/foe*100,0,999);
+    spawnParticles(30);
+    $('#ritual').innerHTML='<div class="rit-inner">'+
+      '<div class="rit-vert"><span>叩</span><span>门</span></div>'+
+      '<div class="rit-text">薪堆燃尽, 祭坛成形。你站在门前——门后传来那个等了亿万年的声音:\n\n"回来。这里没有饥饿。"\n\n【本源推算】我方之势 '+Fmt.num(mine)+' · 门后之影 '+Fmt.num(foe)+' (势比 '+Math.floor(pct)+'%)'+
+      (ok?'\n\n门后之物感到了你的重量。它开始后退——胜利在握, 只差你选择如何处置这扇门。':'\n\n门后之物纹丝不动。你的势还不够——但深渊从不回头, 硬闯者, 历来只有两种下场。')+
+      '</div>'+
+      '<div class="choices" style="max-width:520px;margin:0 auto">'+
+      '<button class="choice" data-act="gateChoose" data-id="eat"><b>吞门而终</b><span>吃掉门, 吃掉"最初的饥饿"——两团饥饿合一, 终结这场亿万年的独自进餐'+(ok?'':' (胜算不足, 大概率为门所吞)')+'</span></button>'+
+      '<button class="choice" data-act="gateChoose" data-id="spring"><b>化门为春</b><span>把亿万年吞下的一切灌进门缝——让新诸天从你身上涌出</span></button>'+
+      '<button class="choice" data-act="gateChoose" data-id="shepherd"><b>牧守彼岸</b><span>推门而不入, 把"之前"圈成永恒草场——做两侧世界的牧者'+(ok?'':' (胜算不足)')+'</span></button>'+
+      '</div></div>';
+    $('#ritual').classList.remove('hidden');
+  },
+  /* ---- 结局 ---- */
+  showEnding(id){
+    const e=ENDINGS[id];
+    Modal.close(true);
+    $('#ritual').classList.add('hidden');   /* 叩门抉择界面若开着, 一并关闭 */
+    $('#ending').innerHTML='<div class="endbox"><h1 class="'+e.tone+'">'+e.t+'</h1>'+
+      e.ps.map(p=>'<p>'+p+'</p>').join('')+
+      '<div class="endstats">'+
+      '<div><label>存续时长</label><b>'+Fmt.time(S.t)+'</b></div>'+
+      '<div><label>道痕</label><b>'+S.daohen+'</b></div>'+
+      '<div><label>总积累</label><b>'+Fmt.num(S.totalEarned.reduce((a,b)=>a+b,0))+'</b></div>'+
+      '<div><label>位面/千界/大千/神魔</label><b>'+S.devoured.map(d=>Fmt.num(d)).join(' / ')+'</b></div>'+
+      '<div><label>军团</label><b>'+S.legion.count+'支·第'+(S.legion.tier+1)+'代</b></div>'+
+      '<div><label>叠盒</label><b>'+S.folded.length+'层牧场</b></div>'+
+      '</div><button class="btn primary big" data-act="restart">再入轮回</button></div>';
+    $('#ending').classList.remove('hidden');
+  },
+};
+/* 弹窗控制器 */
+const Modal={
+  cur:null,
+  show(html){$('#modal').innerHTML=html;$('#overlay').classList.remove('hidden');},
+  close(force){
+    $('#overlay').classList.add('hidden');$('#modal').innerHTML='';this.cur=null;
+    if(!force)UI.checkUrgent();
+  },
+};
+/* floatUp 动画 */
+(function(){
+  const st=document.createElement('style');
+  st.textContent='@keyframes floatUp{0%{transform:translateY(0);opacity:1}100%{transform:translateY(-60px);opacity:0}}';
+  document.head.appendChild(st);
+})();
+
+/* ============ 17. 启动 ============ */
+(function boot(){
+  recalcFX();
+  const loaded=Save.load();
+  UI.init();
+  if(loaded){
+    log('sys','残存的意志自虚空归来(读档完成)。');
+    /* 预填目标, 避免读档后空场 */
+    ensureTargets();
+    if(S.over&&S.endingId)UI.showEnding(S.endingId);
+    else if(S.offlineClaim){
+      const o=S.offlineClaim;
+      Modal.show('<div class="m-title">离 线 收 获</div><div class="m-text">你离开的 '+Fmt.time(o.hrs*3600)+' 里, 深渊从未停止进食。\n\n牧场与军团替你吞下了:\n\n'+Fmt.num(o.gain)+' '+curLayer().resName+(o.eff<1?'\n\n(离线效率 '+Math.round(o.eff*100)+'%)':'')+'</div><div class="choices"><button class="choice" data-act="offlineOk"><b>继续吞噬</b></button></div>');
+    }else UI.checkUrgent();
+  }else{
+    showStaticModal('<div class="m-title">序 · 坠入深渊的大能</div><div class="m-text">'+
+      '你曾是修仙位面的顶尖大能。寿元将尽的那一刻, 你做了一个决定:\n\n与其赴死, 不如成为"死"本身。\n\n'+
+      '你把自己的道, 改造成了黑暗意志——一个必须不断吞噬才能续命的存在。修仙界倾尽全力把你打出了位面, 你坠入诸天万界最深的深渊。\n\n'+
+      '深渊再往下, 还有深渊。境界再往上, 还有境界。\n\n'+
+      '这一次, 你不只想要活下去——你想把"诸天"两个字, 一层一层叠进自己的胃里。\n\n'+
+      '吃, 或者死。而你已经选定了。'+
+      '</div><div class="choices"><button class="choice" data-act="beginGame"><b>睁开眼睛</b><span>开始第一口吞噬</span></button></div>');
+  }
+  Loop.start();
+})();
+</script>
+</body>
+</html>
+
+
+</body>
+</html>

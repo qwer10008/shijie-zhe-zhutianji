@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>吞噬视觉 · 三方向对比</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;background:#05060b;overflow:hidden;color:#cfc6e6;
+    font-family:-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    user-select:none;-webkit-user-select:none;
+    display:flex;
+  }
+  .col{
+    flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    border-right:1px solid #16101f;position:relative;min-width:0;
+  }
+  .col:last-child{border-right:0}
+  .cell{width:320px;height:320px;position:relative;cursor:pointer;display:grid;place-items:center}
+  .name{position:absolute;top:26px;left:0;right:0;text-align:center;font-size:12px;letter-spacing:5px;color:#6c6188}
+  .cnt{position:absolute;bottom:24px;left:0;right:0;text-align:center;font-size:11px;color:#4f4767;letter-spacing:2px}
+
+  /* ---------- A 引力 ---------- */
+  .a-core{
+    position:absolute;width:96px;height:96px;border-radius:50%;
+    background:radial-gradient(circle at 42% 38%, #14101f 0%, #000 55%, #000 100%);
+    box-shadow:0 0 52px 10px rgba(118,70,200,.32), inset 0 0 26px rgba(0,0,0,.9);
+    transition:transform .16s cubic-bezier(.3,1.6,.5,1);
+  }
+  .a-disk{
+    position:absolute;width:270px;height:270px;border-radius:50%;
+    background:conic-gradient(from 0deg, transparent 0deg, rgba(150,100,235,.42) 70deg,
+      rgba(70,35,130,.12) 150deg, transparent 210deg, rgba(130,85,215,.3) 300deg, transparent 360deg);
+    -webkit-mask:radial-gradient(circle, transparent 34%, #000 42%, #000 62%, transparent 70%);
+    mask:radial-gradient(circle, transparent 34%, #000 42%, #000 62%, transparent 70%);
+    animation:spin 9s linear infinite;
+    filter:blur(1.2px);
+  }
+  .a-disk.b{width:200px;height:200px;animation:spin 5.5s linear infinite reverse;opacity:.65}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .a-halo{
+    position:absolute;width:300px;height:300px;border-radius:50%;
+    background:radial-gradient(circle, rgba(110,64,180,.22) 0%, transparent 62%);
+    filter:blur(18px);
+  }
+  .a-p{
+    position:absolute;width:3px;height:3px;border-radius:50%;background:#bda3f0;
+    box-shadow:0 0 8px 1px rgba(180,140,250,.6);pointer-events:none;
+    animation:asuck .5s cubic-bezier(.5,0,.95,.45) forwards;
+  }
+  @keyframes asuck{
+    0%{opacity:0;transform:translate(var(--sx),var(--sy)) scale(1)}
+    20%{opacity:1}
+    100%{opacity:0;transform:translate(0,0) scale(.15)}
+  }
+
+  /* ---------- B 裂口 ---------- */
+  .b-svg{width:320px;height:320px;overflow:visible}
+  #bTop,#bBottom,#bTeethT,#bTeethB{transition:transform .10s cubic-bezier(.3,1.45,.5,1);transform-box:fill-box}
+  .b-flash{
+    position:absolute;width:230px;height:70px;border-radius:50%;
+    background:radial-gradient(ellipse, rgba(190,150,255,.5) 0%, transparent 70%);
+    pointer-events:none;animation:blink .4s ease-out forwards;
+  }
+  @keyframes blink{0%{opacity:0;transform:scale(.6)}30%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.3)}}
+
+  /* ---------- C 深渊井 ---------- */
+  .c-svg{width:320px;height:320px;overflow:visible}
+  .c-ring{transform-box:fill-box;transform-origin:center}
+  .c-spin1{animation:spin 26s linear infinite}
+  .c-spin2{animation:spin 17s linear infinite reverse}
+  .c-spin3{animation:spin 11s linear infinite}
+  .c-wrap{transition:transform .16s cubic-bezier(.3,1.5,.5,1)}
+  .c-p{
+    position:absolute;width:2px;height:2px;border-radius:50%;background:#9f86d0;
+    pointer-events:none;animation:csuck .55s ease-in forwards;
+  }
+  @keyframes csuck{
+    0%{opacity:0;transform:translate(var(--sx),var(--sy))}
+    25%{opacity:.8}
+    100%{opacity:0;transform:translate(0,0)}
+  }
+
+  .flashAll{animation:shk .14s linear}
+  @keyframes shk{
+    0%,100%{transform:translate(0,0)}
+    25%{transform:translate(-2px,1px)}
+    50%{transform:translate(2px,-2px)}
+    75%{transform:translate(-1px,2px)}
+  }
+</style>
+</head>
+<body>
+
+<!-- A -->
+<div class="col">
+  <div class="name">A · 引 力</div>
+  <div class="cell" id="cellA">
+    <div class="a-halo"></div>
+    <div class="a-disk"></div>
+    <div class="a-disk b"></div>
+    <div class="a-core" id="aCore"></div>
+  </div>
+  <div class="cnt" id="cntA">点击试</div>
+</div>
+
+<!-- B -->
+<div class="col">
+  <div class="name">B · 裂 口</div>
+  <div class="cell" id="cellB">
+    <svg class="b-svg" viewBox="0 0 320 320" id="bSvg"></svg>
+  </div>
+  <div class="cnt" id="cntB">点击试</div>
+</div>
+
+<!-- C -->
+<div class="col">
+  <div class="name">C · 深 渊 井</div>
+  <div class="cell" id="cellC">
+    <svg class="c-svg" viewBox="0 0 320 320" id="cSvg"></svg>
+  </div>
+  <div class="cnt" id="cntC">点击试</div>
+</div>
+
+<script>
+(function(){
+  function rnd(i){var x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x);}
+
+  /* ================= A ================= */
+  var aCore=document.getElementById('aCore');
+  var cellA=document.getElementById('cellA');
+  var cntA=document.getElementById('cntA');
+  var aN=0;
+  cellA.addEventListener('pointerdown',function(e){
+    e.preventDefault();
+    aN++;cntA.textContent='吞噬 '+aN;
+    aCore.style.transform='scale(1.22)';
+    setTimeout(function(){aCore.style.transform='scale(1)';},150);
+    var disks=cellA.querySelectorAll('.a-disk');
+    disks.forEach(function(d){
+      var base=d.classList.contains('b')?'5.5s':'9s';
+      d.style.animationDuration='1.2s';
+      setTimeout(function(){d.style.animationDuration=base;},600);
+    });
+    for(var i=0;i<7;i++){
+      var a=Math.random()*Math.PI*2, dist=120+Math.random()*80;
+      var p=document.createElement('div');
+      p.className='a-p';
+      p.style.left='50%';p.style.top='50%';
+      p.style.setProperty('--sx',(Math.cos(a)*dist).toFixed(1)+'px');
+      p.style.setProperty('--sy',(Math.sin(a)*dist).toFixed(1)+'px');
+      cellA.appendChild(p);
+      (function(n){setTimeout(function(){n.remove();},560);})(p);
+    }
+  });
+
+  /* ================= B ================= */
+  var bSvg=document.getElementById('bSvg');
+  var cellB=document.getElementById('cellB');
+  var cntB=document.getElementById('cntB');
+  function tooth(x,y,dir,len,half){
+    var tip=x+(rnd(x+y)-0.5)*6;
+    return 'M'+(x-half).toFixed(1)+','+y.toFixed(1)
+      +' L'+tip.toFixed(1)+','+(y+dir*len).toFixed(1)
+      +' L'+(x+half).toFixed(1)+','+y.toFixed(1)+' Z';
+  }
+  var up='',dn='';
+  for(var i=0;i<8;i++){
+    var x=42+i*34+(rnd(i+3)-0.5)*10;
+    up+='<path d="'+tooth(x,150,1,12+rnd(i+7)*12,9+rnd(i+9)*4)+'" fill="#0e0819" stroke="rgba(160,120,225,.55)" stroke-width="1"/>';
+  }
+  for(var j=0;j<7;j++){
+    var x2=58+j*34+(rnd(j+23)-0.5)*10;
+    dn+='<path d="'+tooth(x2,176,-1,10+rnd(j+27)*10,8+rnd(j+29)*4)+'" fill="#0e0819" stroke="rgba(160,120,225,.5)" stroke-width="1"/>';
+  }
+  bSvg.innerHTML=
+    '<defs>'+
+      '<radialGradient id="bg2" cx="50%" cy="50%" r="60%">'+
+        '<stop offset="0%" stop-color="#000"/><stop offset="70%" stop-color="#06030e"/><stop offset="100%" stop-color="#1a0e2e"/>'+
+      '</radialGradient>'+
+      '<linearGradient id="lip2" x1="0" y1="0" x2="0" y2="1">'+
+        '<stop offset="0%" stop-color="#241338"/><stop offset="50%" stop-color="#0b0616"/><stop offset="100%" stop-color="#241338"/>'+
+      '</linearGradient>'+
+    '</defs>'+
+    '<ellipse cx="160" cy="163" rx="128" ry="34" fill="url(#bg2)"/>'+
+    '<g id="bTop">'+
+      '<path d="M 26,163 C 70,124 112,136 160,148 C 208,136 250,124 294,163 C 250,150 208,154 160,158 C 112,154 70,150 26,163 Z" fill="url(#lip2)" stroke="rgba(160,120,225,.3)" stroke-width="1.4"/>'+
+      '<g id="bTeethT">'+up+'</g>'+
+    '</g>'+
+    '<g id="bBottom">'+
+      '<path d="M 26,163 C 70,202 112,190 160,178 C 208,190 250,202 294,163 C 250,176 208,172 160,168 C 112,172 70,176 26,163 Z" fill="url(#lip2)" stroke="rgba(160,120,225,.3)" stroke-width="1.4"/>'+
+      '<g id="bTeethB">'+dn+'</g>'+
+    '</g>';
+  var bTop=document.getElementById('bTop'),bBot=document.getElementById('bBottom');
+  var bTT=document.getElementById('bTeethT'),bTB=document.getElementById('bTeethB');
+  var bN=0;
+  cellB.addEventListener('pointerdown',function(e){
+    e.preventDefault();
+    bN++;cntB.textContent='咬合 '+bN;
+    bTop.style.transform='translateY(-16px)';
+    bBot.style.transform='translateY(16px)';
+    bTT.style.transform='translateY(-16px)';
+    bTB.style.transform='translateY(16px)';
+    setTimeout(function(){
+      bTop.style.transform='translateY(-1px)';
+      bBot.style.transform='translateY(1px)';
+      bTT.style.transform='translateY(-1px)';
+      bTB.style.transform='translateY(1px)';
+    },64);
+    setTimeout(function(){
+      bTop.style.transform='translateY(0)';
+      bBot.style.transform='translateY(0)';
+      bTT.style.transform='translateY(0)';
+      bTB.style.transform='translateY(0)';
+    },180);
+    var f=document.createElement('div');
+    f.className='b-flash';
+    f.style.left='50%';f.style.top='50%';f.style.marginLeft='-115px';f.style.marginTop='-35px';
+    cellB.appendChild(f);
+    setTimeout(function(){f.remove();},440);
+  });
+
+  /* ================= C ================= */
+  var cSvg=document.getElementById('cSvg');
+  var cellC=document.getElementById('cellC');
+  var cntC=document.getElementById('cntC');
+  var rings='';
+  var specs=[
+    {rx:136,ry:104,sw:2,op:.42,cls:'c-spin1'},
+    {rx:110,ry:84,sw:1.6,op:.36,cls:'c-spin2'},
+    {rx:86,ry:65,sw:1.4,op:.3,cls:'c-spin3'},
+    {rx:62,ry:47,sw:1.2,op:.24,cls:'c-spin1'},
+    {rx:38,ry:29,sw:1,op:.18,cls:'c-spin2'}
+  ];
+  var dash=[[7,9],[5,11],[9,7],[4,13],[6,10]];
+  specs.forEach(function(s,i){
+    rings+='<ellipse class="c-ring '+s.cls+'" cx="160" cy="160" rx="'+s.rx+'" ry="'+s.ry+'" fill="none" '+
+      'stroke="rgba(125,82,195,'+s.op+')" stroke-width="'+s.sw+'" stroke-dasharray="'+dash[i].join(' ')+'"/>';
+  });
+  cSvg.innerHTML=
+    '<defs>'+
+      '<radialGradient id="cg" cx="50%" cy="50%" r="50%">'+
+        '<stop offset="0%" stop-color="#000"/><stop offset="60%" stop-color="#040209"/><stop offset="100%" stop-color="#100822"/>'+
+      '</radialGradient>'+
+    '</defs>'+
+    '<g class="c-wrap" id="cWrap">'+
+      '<ellipse cx="160" cy="160" rx="152" ry="118" fill="url(#cg)"/>'+
+      rings+
+      '<ellipse cx="160" cy="160" rx="22" ry="17" fill="#000"/>'+
+    '</g>';
+  var cWrap=document.getElementById('cWrap');
+  var cN=0;
+  cellC.addEventListener('pointerdown',function(e){
+    e.preventDefault();
+    cN++;cntC.textContent='沉陷 '+cN;
+    cWrap.style.transform='scale(.9)';
+    setTimeout(function(){cWrap.style.transform='scale(1)';},170);
+    for(var i=0;i<8;i++){
+      var a=Math.random()*Math.PI*2, dist=140+Math.random()*50;
+      var p=document.createElement('div');
+      p.className='c-p';
+      p.style.left='50%';p.style.top='50%';
+      p.style.setProperty('--sx',(Math.cos(a)*dist).toFixed(1)+'px');
+      p.style.setProperty('--sy',(Math.sin(a)*dist*0.8).toFixed(1)+'px');
+      cellC.appendChild(p);
+      (function(n){setTimeout(function(){n.remove();},600);})(p);
+    }
+  });
+})();
+</script>
+</body>
+</html>
